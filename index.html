@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Presupuestal — GERD Pachuca</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --navy:#1F3864;--steel:#2E75B6;--sky:#BDD7EE;--mint:#E2EFDA;
+  --amber:#FFC000;--green:#70AD47;--red:#C00000;--orange:#D97706;
+  --gray-50:#F7F8FA;--gray-100:#EEF0F3;--gray-200:#D8DCE3;--gray-400:#9AA3B0;
+  --gray-700:#4A5568;--gray-900:#1A202C;--white:#FFFFFF;
+  --radius:8px;--radius-lg:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 12px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;background:var(--gray-50);color:var(--gray-900)}
+.hdr{background:var(--navy);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md)}
+.hdr-logo{width:32px;height:32px;background:var(--steel);border-radius:6px;display:flex;align-items:center;justify-content:center;margin-right:10px;flex-shrink:0}
+.hdr-title{color:#fff;font-size:15px;font-weight:700}
+.hdr-sub{color:rgba(255,255,255,.5);font-size:11px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.hdr-date{color:rgba(255,255,255,.5);font-size:12px}
+.conn-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.conn-ok{background:rgba(112,173,71,.25);color:#B7EB8F}
+.conn-off{background:rgba(192,0,0,.25);color:#FFA39E}
+.conn-sync{background:rgba(255,192,0,.2);color:#FFD666}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:215px;background:#fff;border-right:1px solid var(--gray-200);padding:16px 0;flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.nav-sec{padding:8px 16px 4px;font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.07em}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;font-size:13px;color:var(--gray-700);cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:3px solid transparent;transition:all .15s}
+.nav-item:hover{background:var(--gray-50);color:var(--navy)}
+.nav-item.active{background:#EBF3FB;color:var(--navy);border-left-color:var(--steel);font-weight:600}
+.nav-item i{font-size:17px;flex-shrink:0}
+.main{flex:1;padding:24px;overflow-x:hidden;max-width:1200px}
+.page{display:none}.page.active{display:block}
+.pg-title{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.pg-sub{font-size:13px;color:var(--gray-400);margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi-lbl{font-size:11px;color:var(--gray-400);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kpi-val{font-size:20px;font-weight:700;line-height:1.2}
+.kpi-sub{font-size:11px;color:var(--gray-400);margin-top:3px}
+.al{border-left:4px solid}
+.al-navy{border-left-color:var(--navy)}.al-blue{border-left-color:var(--steel)}
+.al-green{border-left-color:var(--green)}.al-red{border-left-color:var(--red)}
+.al-amber{border-left-color:var(--amber)}.al-warn{border-left-color:var(--orange)}
+.c-ok{color:var(--green)}.c-warn{color:var(--orange)}.c-danger{color:var(--red)}
+.c-info{color:var(--steel)}.c-navy{color:var(--navy)}.c-amber{color:#92400E}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.full{grid-column:1/-1}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.fg1{grid-template-columns:1fr}.fg3{grid-template-columns:1fr 1fr 1fr}
+.fg4{grid-template-columns:1fr 1fr 1fr 1fr}
+label{display:block;font-size:12px;font-weight:600;color:var(--gray-700);margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:13px;font-family:inherit;background:#fff;color:var(--gray-900);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(46,117,182,.12)}
+textarea{resize:vertical;min-height:54px}
+.btn{padding:8px 16px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;transition:all .15s}
+.btn-p{background:var(--navy);color:#fff}.btn-p:hover{background:#162d53}
+.btn-o{background:#fff;color:var(--gray-700);border-color:var(--gray-200)}.btn-o:hover{background:var(--gray-50)}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-d{background:none;color:var(--red);border:1px solid #FCA5A5;padding:4px 9px;font-size:12px;border-radius:var(--radius);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.btn-d:hover{background:#FEF2F2}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{background:none;border:none;cursor:pointer;color:var(--gray-400);padding:4px;border-radius:6px;display:inline-flex;align-items:center}
+.btn-icon:hover{background:var(--gray-100);color:var(--navy)}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.bg-gasto{background:#FEE2E2;color:#991B1B}.bg-ingreso{background:#D1FAE5;color:#065F46}
+.bg-sem{background:#EBF3FB;color:var(--navy)}.bg-ret{background:#FEF3C7;color:#92400E}
+.og-david{background:#DBEAFE;color:#1E40AF}
+.og-fernel{background:#D1FAE5;color:#065F46}
+.og-diego{background:#FEF3C7;color:#92400E}
+.pb{height:7px;background:var(--gray-100);border-radius:4px;overflow:hidden;margin-top:6px}
+.pf{height:100%;border-radius:4px;transition:width .4s}
+.pf-ok{background:var(--green)}.pf-warn{background:#F59E0B}.pf-danger{background:var(--red)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:11px;font-weight:700;color:var(--gray-400);padding:8px 10px;border-bottom:1px solid var(--gray-200);text-transform:uppercase;letter-spacing:.04em;background:var(--gray-50)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--gray-50)}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tfoot td{font-weight:700;background:var(--gray-50);border-top:2px solid var(--gray-200)}
+.tbl tfoot td.num{text-align:right}
+.tbl input[type=number],.tbl input[type=text]{padding:5px 7px;font-size:12px}
+.tbl input[type=number]{width:88px}
+.divider{height:1px;background:var(--gray-100);margin:14px 0}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.info-box{background:#EBF3FB;border:1px solid var(--sky);border-radius:var(--radius);padding:11px 13px;font-size:12px;color:var(--navy);margin-bottom:14px;display:flex;gap:8px;align-items:flex-start}
+.warn-box{background:#FEF3C7;border:1px solid #FDE68A;border-radius:var(--radius);padding:11px 13px;font-size:12px;color:#92400E;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start}
+.drop-zone{border:2px dashed var(--gray-200);border-radius:var(--radius-lg);padding:20px;text-align:center;color:var(--gray-400);font-size:13px;cursor:pointer;transition:all .15s}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--steel);background:#EBF3FB;color:var(--navy)}
+.thumb-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumb{position:relative;width:80px;height:80px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--gray-200);cursor:pointer;background:var(--gray-100)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb-del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.65);border:none;color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.thumb-link{position:absolute;bottom:3px;left:3px;background:rgba(46,117,182,.85);border:none;color:#fff;border-radius:4px;padding:2px 5px;font-size:9px;font-weight:700;cursor:pointer;text-decoration:none}
+.thumb-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--gray-400)}
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.al-ok{background:#D1FAE5;color:#065F46}.al-warn{background:#FEF3C7;color:#92400E}
+.al-err{background:#FEE2E2;color:#991B1B}
+#alert-box{display:none}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius-lg);padding:24px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-wide{max-width:820px}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modal-title{font-size:16px;font-weight:700;color:var(--navy)}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--gray-400);font-size:20px;display:flex;align-items:center;padding:4px;border-radius:6px}
+.modal-close:hover{background:var(--gray-100)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--gray-100)}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:90vw;max-height:80vh;border-radius:var(--radius-lg);object-fit:contain}
+.lb-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.empty{text-align:center;padding:36px 20px;color:var(--gray-400)}
+.empty i{font-size:36px;margin-bottom:8px;display:block;opacity:.4}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:13px}
+.srow:last-child{border-bottom:none}
+.srow.total{font-weight:700;font-size:14px;padding-top:10px;border-top:2px solid var(--gray-200);border-bottom:none;margin-top:4px}
+.srow.sub{padding-left:16px;font-size:12px;color:var(--gray-700)}
+.ret-box{background:#FEF9E7;border:1px solid #FDE68A;border-radius:var(--radius);padding:14px;margin-top:10px}
+.extra-item{display:grid;grid-template-columns:1fr 130px 140px 36px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100)}
+.extra-item:last-child{border-bottom:none}
+/* Setup wizard */
+.wizard{max-width:560px;margin:0 auto}
+.wizard-step{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:24px;margin-bottom:16px}
+.wizard-num{width:28px;height:28px;background:var(--navy);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-right:8px;flex-shrink:0}
+.wizard-title{font-size:15px;font-weight:700;color:var(--navy);display:flex;align-items:center;margin-bottom:12px}
+.code-block{background:var(--gray-900);color:#A5F3FC;font-family:monospace;font-size:12px;padding:12px 14px;border-radius:var(--radius);margin:8px 0;word-break:break-all;position:relative}
+.copy-btn{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.1);border:none;color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer}
+.copy-btn:hover{background:rgba(255,255,255,.2)}
+@media(max-width:700px){.sidebar{display:none}.g2{grid-template-columns:1fr}.fg,.fg3,.fg4{grid-template-columns:1fr}.main{padding:14px}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div style="display:flex;align-items:center">
+    <div class="hdr-logo"><i class="ti ti-building-factory" style="color:#fff;font-size:18px"></i></div>
+    <div><div class="hdr-title">GERD — Control Presupuestal</div><div class="hdr-sub">Proyecto Pachuca · Proveedor: Diego</div></div>
+  </div>
+  <div class="hdr-right">
+    <div id="conn-status" class="conn-badge conn-off"><i class="ti ti-cloud-off"></i>Sin conexión</div>
+    <button onclick="syncFromDrive()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px" title="Sincronizar con Drive"><i class="ti ti-refresh"></i>Sync</button>
+    <div class="hdr-date" id="hdr-date"></div>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="nav-sec">Principal</div>
+  <button class="nav-item" id="nav-setup" onclick="goTo('setup',this)"><i class="ti ti-plug"></i>Conectar a Drive</button>
+  <button class="nav-item active" onclick="goTo('dashboard',this)"><i class="ti ti-chart-bar"></i>Dashboard</button>
+  <button class="nav-item" onclick="goTo('captura',this)"><i class="ti ti-plus"></i>Registrar gasto</button>
+  <button class="nav-item" onclick="goTo('movimientos',this)"><i class="ti ti-list"></i>Movimientos</button>
+  <div class="nav-sec" style="margin-top:8px">Producción</div>
+  <button class="nav-item" onclick="goTo('estimacion',this)"><i class="ti ti-calculator"></i>Estimaciones</button>
+  <button class="nav-item" onclick="goTo('diego',this)"><i class="ti ti-user-dollar"></i>Liquidación Diego</button>
+  <div class="nav-sec" style="margin-top:8px">Sistema</div>
+  <button class="nav-item" onclick="goTo('config',this)"><i class="ti ti-settings"></i>Configuración</button>
+  <button class="nav-item" onclick="backupLocal()"><i class="ti ti-download"></i>Respaldo local</button>
+  <button class="nav-item" id="nav-reporte" onclick="generarReporte()" style="color:var(--green);font-weight:600"><i class="ti ti-file-spreadsheet"></i>Generar reporte</button>
+</nav>
+
+<main class="main">
+  <div id="alert-box" class="alert"></div>
+
+  <!-- ══ SETUP ══ -->
+  <div id="page-setup" class="page">
+    <div class="pg-title">Conectar a Google Drive</div>
+    <div class="pg-sub">Sigue estos pasos una sola vez — tarda menos de 10 minutos</div>
+    <div class="wizard">
+
+      <div class="wizard-step">
+        <div class="wizard-title"><span class="wizard-num">1</span>Abre Apps Script</div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:10px">Ve a este enlace en una nueva pestaña e inicia sesión con tu cuenta Google:</p>
+        <a href="https://script.google.com" target="_blank" class="btn btn-p btn-sm"><i class="ti ti-external-link"></i>Abrir script.google.com</a>
+        <p style="font-size:12px;color:var(--gray-400);margin-top:8px">Clic en <strong>Nuevo proyecto</strong></p>
+      </div>
+
+      <div class="wizard-step">
+        <div class="wizard-title"><span class="wizard-num">2</span>Pega el código del servidor</div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:8px">Borra todo el código que aparece en el editor y pega este:</p>
+        <div class="code-block" id="server-code-preview">
+          /* El código del servidor está en el archivo<br>
+          &nbsp;&nbsp;&nbsp;apps_script_server.js que descargaste junto con esta app */<br><br>
+          Copia todo el contenido de ese archivo y pégalo aquí.
+          <button class="copy-btn" onclick="copyServerCode()">Copiar</button>
+        </div>
+        <p style="font-size:12px;color:var(--gray-400);margin-top:6px">Dale un nombre al proyecto, ej: <strong>GERD Pachuca</strong></p>
+      </div>
+
+      <div class="wizard-step">
+        <div class="wizard-title"><span class="wizard-num">3</span>Implementar como aplicación web</div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:8px">En el editor de Apps Script:</p>
+        <ol style="font-size:13px;color:var(--gray-700);padding-left:18px;line-height:2">
+          <li>Clic en <strong>Implementar</strong> → <strong>Nueva implementación</strong></li>
+          <li>Tipo: <strong>Aplicación web</strong></li>
+          <li>Ejecutar como: <strong>Yo (tu cuenta)</strong></li>
+          <li>Quién tiene acceso: <strong>Cualquier usuario</strong> (necesario para que el HTML pueda conectarse)</li>
+          <li>Clic en <strong>Implementar</strong></li>
+          <li>Copia la <strong>URL de la aplicación web</strong> que aparece</li>
+        </ol>
+      </div>
+
+      <div class="wizard-step" style="border-color:#FCA5A5;background:#FFF5F5">
+        <div class="wizard-title" style="color:#991B1B">
+          <span class="wizard-num" style="background:var(--red)">!</span>Antes de conectar: abre esta app desde Google Drive
+        </div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:10px">
+          El navegador bloquea conexiones desde archivos locales (<code style="background:#EEF0F3;padding:1px 5px;border-radius:3px">file://</code>).
+          Para que funcione, debes abrir este HTML <strong>desde Drive</strong>:
+        </p>
+        <ol style="font-size:13px;color:var(--gray-700);padding-left:18px;line-height:2.2;margin-bottom:10px">
+          <li>Ve a <a href="https://drive.google.com" target="_blank" style="color:var(--steel)">drive.google.com</a></li>
+          <li>Sube el archivo <strong>PACHUCA_control_v4.html</strong></li>
+          <li>Doble clic en el archivo subido → <strong>Abrir con → Chrome</strong></li>
+          <li>Ahora la URL empieza con <code style="background:#EEF0F3;padding:1px 5px;border-radius:3px">https://</code> y funciona sin errores</li>
+        </ol>
+        <p style="font-size:11px;color:var(--gray-400)">Una vez abierto desde Drive, continua con el paso siguiente.</p>
+      </div>
+
+      <div class="wizard-step">
+        <div class="wizard-title"><span class="wizard-num">4</span>Pega la URL de Apps Script y conecta</div>
+        <div style="margin-bottom:10px">
+          <label>URL de Apps Script</label>
+          <input type="text" id="setup-url" placeholder="https://script.google.com/macros/s/ABC.../exec" style="font-size:12px">
+        </div>
+        <button class="btn btn-green" onclick="conectarDrive()"><i class="ti ti-plug"></i>Conectar y sincronizar</button>
+        <div id="setup-result" style="margin-top:12px;font-size:13px"></div>
+      </div>
+
+      <div class="wizard-step" style="border-color:#FDE68A;background:#FFFBEB">
+        <div class="wizard-title" style="color:#92400E"><span class="wizard-num" style="background:#D97706">!</span>Importante: migrar datos existentes</div>
+        <p style="font-size:13px;color:#92400E;margin-bottom:10px">Si ya tienes registros en la app, impórtalos a Drive después de conectar:</p>
+        <button class="btn btn-o btn-sm" onclick="migrarADrive()"><i class="ti ti-database-import"></i>Migrar datos locales a Drive</button>
+        <div id="migrar-result" style="margin-top:8px;font-size:12px;color:var(--gray-400)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DASHBOARD ══ -->
+  <div id="page-dashboard" class="page active">
+    <div class="pg-title">Dashboard</div>
+    <div class="pg-sub">Resumen general del proyecto Pachuca</div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div class="g2">
+      <div class="card full">
+        <div class="card-title"><span><i class="ti ti-chart-bar" style="margin-right:5px"></i>Avance presupuestal por concepto</span></div>
+        <div id="concept-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span><i class="ti ti-file-invoice" style="margin-right:5px"></i>Estimaciones — cobro GERD</span></div>
+        <div id="dash-est"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span><i class="ti ti-user-dollar" style="margin-right:5px"></i>Costo Diego por estimación</span></div>
+        <div id="dash-dest"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CAPTURA ══ -->
+  <div id="page-captura" class="page">
+    <div class="pg-title">Registrar gasto</div>
+    <div class="pg-sub">Captura un movimiento — los comprobantes se guardan automáticamente en Google Drive</div>
+    <div class="card">
+      <div class="fg">
+        <div><label>Tipo</label>
+          <select id="f-tipo">
+            <option value="gasto">Gasto ejecutado</option>
+            <option value="ingreso">Anticipo / ingreso recibido</option>
+          </select>
+        </div>
+        <div><label>Fecha</label><input type="date" id="f-fecha"></div>
+      </div>
+      <div class="fg fg1"><div><label>Concepto de gasto</label><select id="f-concepto"></select></div></div>
+      <div class="fg fg4">
+        <div><label>Monto ($)</label><input type="number" id="f-monto" placeholder="0.00" min="0" step="0.01"></div>
+        <div><label>Origen del gasto</label>
+          <select id="f-origen">
+            <option value="David">David</option>
+            <option value="Fernel">Fernel</option>
+            <option value="Diego">Diego</option>
+          </select>
+        </div>
+        <div><label>Proveedor / beneficiario</label><input type="text" id="f-proveedor" placeholder="Nombre o empresa"></div>
+        <div><label>Semana</label><select id="f-semana"></select></div>
+      </div>
+      <div class="fg fg1"><div><label>Folio / factura / referencia</label><input type="text" id="f-folio" placeholder="FAC-001, transferencia..."></div></div>
+      <div class="fg fg1"><div><label>Notas</label><textarea id="f-notas" placeholder="Descripción adicional..."></textarea></div></div>
+      <div class="divider"></div>
+      <div class="sec-lbl"><i class="ti ti-photo"></i>Comprobantes
+        <span id="drive-hint" style="font-size:11px;font-weight:400;color:var(--gray-400);margin-left:6px"></span>
+      </div>
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+        <i class="ti ti-cloud-upload" style="font-size:28px;margin-bottom:6px;display:block"></i>
+        Arrastra fotos aquí o haz clic para seleccionar<br>
+        <span style="font-size:11px;color:var(--gray-400)" id="upload-dest-hint">JPG, PNG — se guardan en Google Drive si estás conectado</span>
+      </div>
+      <input type="file" id="file-input" multiple accept="image/*" style="display:none" onchange="handleFiles(this.files)">
+      <div class="thumb-grid" id="thumb-preview"></div>
+      <div class="divider"></div>
+      <button class="btn btn-p" onclick="registrar()"><i class="ti ti-check"></i>Guardar movimiento</button>
+    </div>
+  </div>
+
+  <!-- ══ MOVIMIENTOS ══ -->
+  <div id="page-movimientos" class="page">
+    <div class="pg-title">Movimientos</div>
+    <div class="pg-sub">Historial completo — comprobantes almacenados en Google Drive</div>
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <select id="fil-concepto" onchange="renderMovimientos()" style="flex:1;min-width:140px;font-size:13px"></select>
+      <select id="fil-semana" onchange="renderMovimientos()" style="flex:1;min-width:120px;font-size:13px"></select>
+      <select id="fil-origen" onchange="renderMovimientos()" style="flex:1;min-width:110px;font-size:13px">
+        <option value="">Todos los orígenes</option>
+        <option value="David">David</option>
+        <option value="Fernel">Fernel</option>
+        <option value="Diego">Diego</option>
+      </select>
+      <select id="fil-tipo" onchange="renderMovimientos()" style="flex:1;min-width:100px;font-size:13px">
+        <option value="">Todos</option><option value="gasto">Gastos</option><option value="ingreso">Anticipos</option>
+      </select>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden"><div id="tx-list"></div></div>
+  </div>
+
+  <!-- ══ ESTIMACIÓN ══ -->
+  <div id="page-estimacion" class="page">
+    <div class="pg-title">Estimaciones</div>
+    <div class="pg-sub">Volumen aceptado → calcula cobro GERD y costo Diego automáticamente</div>
+    <div class="info-box"><i class="ti ti-info-circle" style="flex-shrink:0;font-size:16px"></i>
+      <span>Los precios son editables por estimación. La retención de unifibra ($1/m) se descuenta automáticamente.</span>
+    </div>
+    <div class="card">
+      <div class="card-title">Nueva estimación</div>
+      <div class="fg">
+        <div><label>Número / nombre</label><input type="text" id="e-num" placeholder="Est. 01"></div>
+        <div><label>Semana</label><select id="e-semana"></select></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" style="min-width:780px;margin-bottom:14px">
+          <thead><tr>
+            <th style="width:23%">Actividad</th><th style="width:6%">Unid.</th>
+            <th style="width:9%">Vol. aceptado</th>
+            <th class="num" style="width:9%">P. GERD ($)</th>
+            <th class="num" style="width:11%">Cobro GERD</th>
+            <th class="num" style="width:9%">P. Diego ($)</th>
+            <th class="num" style="width:11%">Costo Diego</th>
+            <th style="width:9%">Retención</th>
+            <th style="width:13%">Quien ejecuta</th>
+          </tr></thead>
+          <tbody id="est-tbody"></tbody>
+          <tfoot id="est-tfoot"></tfoot>
+        </table>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="guardarEstimacion()"><i class="ti ti-device-floppy"></i>Guardar estimación</button>
+        <button class="btn btn-o" onclick="buildEstTbody()"><i class="ti ti-refresh"></i>Limpiar</button>
+      </div>
+    </div>
+    <div id="estimaciones-guardadas"></div>
+  </div>
+
+  <!-- ══ LIQUIDACIÓN DIEGO ══ -->
+  <div id="page-diego" class="page">
+    <div class="pg-title">Liquidación Diego</div>
+    <div class="pg-sub">Presupuesto, erogaciones y retención de garantía — actualización automática por estimación</div>
+    <div id="diego-content"></div>
+  </div>
+
+  <!-- ══ CONFIGURACIÓN ══ -->
+  <div id="page-config" class="page">
+    <div class="pg-title">Configuración</div>
+    <div class="pg-sub">Parámetros, conceptos, actividades y semanas del proyecto</div>
+
+    <div class="card">
+      <div class="card-title">Parámetros del proyecto Diego — $472,681.40</div>
+      <div class="info-box"><i class="ti ti-info-circle" style="flex-shrink:0;font-size:15px"></i>
+        <span>Modifica aquí los montos de cada subconcepto. La retención se recalcula automáticamente como residuo.</span>
+      </div>
+
+      <div class="sec-lbl" style="margin-top:4px"><i class="ti ti-rocket"></i> Costos de arranque (presupuesto $70,450)</div>
+      <div class="fg" style="grid-template-columns:1fr 1fr 1fr">
+        <div><label>Renta casa (mes + depósito)</label><input type="number" id="cfg-renta-casa" step="1"></div>
+        <div><label>Traslado vehículos Aguas-Pachuca</label><input type="number" id="cfg-traslado-v" step="1"></div>
+        <div><label>Traslado personal</label><input type="number" id="cfg-traslado-p" step="1"></div>
+      </div>
+      <div class="fg" style="grid-template-columns:1fr 1fr 1fr 1fr">
+        <div><label>Bandolas provisionales</label><input type="number" id="cfg-bandolas" step="1"></div>
+        <div><label>Herrería camioneta</label><input type="number" id="cfg-herreria" step="1"></div>
+        <div><label>Boleto avión Tijuana-AIFA</label><input type="number" id="cfg-boleto" step="1"></div>
+        <div><label>Escaleras medio uso</label><input type="number" id="cfg-escaleras" step="1"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec-lbl"><i class="ti ti-users"></i> Destajistas (presupuesto $274,362.40)</div>
+      <div class="fg" style="grid-template-columns:1fr 1fr 1fr 1fr">
+        <div><label>Anticipo brigadas de trabajo</label><input type="number" id="cfg-anticipo-t" step="1"></div>
+        <div><label>Anticipo brigadas de fusión</label><input type="number" id="cfg-anticipo-f" step="1"></div>
+        <div><label>Retención unifibra ($/m)</label><input type="number" id="cfg-ret-uni" step="0.01"></div>
+        <div><label>Vol. total unifibra (m)</label><input type="number" id="cfg-vol-uni" step="1"></div>
+      </div>
+      <div class="fg" style="grid-template-columns:1fr 1fr">
+        <div><label>Semana descuento anticipo</label><select id="cfg-sem-anticipo"></select></div>
+        <div><label>Presupuesto Diego total ($)</label><input type="number" id="cfg-ppto-diego" step="0.01"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec-lbl"><i class="ti ti-gas-station"></i> Otros gastos operativos (presupuesto $40,000)</div>
+      <div class="fg" style="grid-template-columns:1fr 1fr 1fr">
+        <div><label>Gasolina</label><input type="number" id="cfg-gasolina" step="1"></div>
+        <div><label>Renta de 2 carros</label><input type="number" id="cfg-renta-carros" step="1"></div>
+        <div><label>Renta bodega</label><input type="number" id="cfg-bodega" step="1"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec-lbl"><i class="ti ti-user-dollar"></i> Nómina Diego (presupuesto $40,000)</div>
+      <div class="fg" style="grid-template-columns:1fr 1fr">
+        <div><label>Nómina mensual Diego</label><input type="number" id="cfg-nomina" step="1"></div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-p btn-sm" onclick="saveParams()"><i class="ti ti-check"></i>Guardar parámetros</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Gastos no presupuestados <span class="badge" style="background:#F3E8FF;color:#6B21A8;margin-left:6px">Afectan retención</span></span>
+        <button class="btn btn-o btn-sm" onclick="addConceptoExtra()"><i class="ti ti-plus"></i>Agregar</button>
+      </div>
+      <div id="extras-body"></div>
+      <div style="margin-top:12px"><button class="btn btn-p btn-sm" onclick="saveExtras()"><i class="ti ti-check"></i>Guardar adicionales</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Conceptos de gasto operativo</span>
+        <button class="btn btn-o btn-sm" onclick="addConcepto()"><i class="ti ti-plus"></i>Agregar</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th style="width:42%">Nombre</th><th style="width:22%">Presupuesto ($)</th><th style="width:18%">ID</th><th></th></tr></thead>
+          <tbody id="cfg-conceptos-body"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px"><button class="btn btn-p btn-sm" onclick="saveConceptos()"><i class="ti ti-check"></i>Guardar conceptos</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Actividades del contrato</span>
+        <button class="btn btn-o btn-sm" onclick="addActividad()"><i class="ti ti-plus"></i>Agregar</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" style="min-width:720px">
+          <thead><tr>
+            <th style="width:26%">Actividad</th><th style="width:7%">Unidad</th>
+            <th style="width:11%">P. GERD ($)</th><th style="width:11%">P. Diego ($)</th>
+            <th style="width:16%">Quien ejecuta</th>
+            <th style="width:12%;text-align:center">Retención</th><th></th>
+          </tr></thead>
+          <tbody id="cfg-act-body"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px"><button class="btn btn-p btn-sm" onclick="saveActividades()"><i class="ti ti-check"></i>Guardar actividades</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Semanas del proyecto</div>
+      <div id="cfg-semanas-body" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="new-semana" placeholder="Ej: Semana 5" style="max-width:200px">
+        <button class="btn btn-o btn-sm" onclick="addSemana()"><i class="ti ti-plus"></i>Agregar</button>
+        <button class="btn btn-p btn-sm" onclick="saveSemanas()"><i class="ti ti-check"></i>Guardar</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:#FCA5A5">
+      <div class="card-title" style="color:var(--red)"><span><i class="ti ti-alert-triangle" style="margin-right:5px"></i>Zona de riesgo</span></div>
+      <button class="btn btn-d" onclick="resetAll()"><i class="ti ti-trash"></i>Borrar todos los datos locales</button>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-mov">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title"><i class="ti ti-edit" style="margin-right:6px"></i>Editar movimiento</div>
+      <button class="modal-close" onclick="closeMov()"><i class="ti ti-x"></i></button>
+    </div>
+    <input type="hidden" id="em-id">
+    <div class="fg"><div><label>Tipo</label><select id="em-tipo"><option value="gasto">Gasto ejecutado</option><option value="ingreso">Anticipo / ingreso</option></select></div><div><label>Fecha</label><input type="date" id="em-fecha"></div></div>
+    <div class="fg fg1" style="margin-bottom:10px"><div><label>Concepto</label><select id="em-concepto"></select></div></div>
+    <div class="fg fg4">
+      <div><label>Monto ($)</label><input type="number" id="em-monto" min="0" step="0.01"></div>
+      <div><label>Origen</label><select id="em-origen"><option value="David">David</option><option value="Fernel">Fernel</option><option value="Diego">Diego</option></select></div>
+      <div><label>Proveedor</label><input type="text" id="em-proveedor"></div>
+      <div><label>Semana</label><select id="em-semana"></select></div>
+    </div>
+    <div class="fg fg1" style="margin-bottom:10px"><div><label>Folio / factura</label><input type="text" id="em-folio"></div></div>
+    <div class="fg fg1" style="margin-bottom:0"><div><label>Notas</label><textarea id="em-notas" style="min-height:48px"></textarea></div></div>
+    <div class="modal-footer"><button class="btn btn-o" onclick="closeMov()">Cancelar</button><button class="btn btn-p" onclick="saveMov()"><i class="ti ti-check"></i>Guardar cambios</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-est">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title"><i class="ti ti-calculator" style="margin-right:6px"></i>Editar estimación</div>
+      <button class="modal-close" onclick="closeEst()"><i class="ti ti-x"></i></button>
+    </div>
+    <input type="hidden" id="ee-id">
+    <div class="fg"><div><label>Número / nombre</label><input type="text" id="ee-num"></div><div><label>Semana</label><select id="ee-semana"></select></div></div>
+    <div style="overflow-x:auto"><table class="tbl" style="min-width:660px;margin-bottom:12px">
+      <thead><tr><th style="width:24%">Actividad</th><th>Unid.</th><th>Vol.</th><th class="num">P. GERD ($)</th><th class="num">Cobro GERD</th><th class="num">P. Diego ($)</th><th class="num">Costo Diego</th></tr></thead>
+      <tbody id="ee-tbody"></tbody><tfoot id="ee-tfoot"></tfoot>
+    </table></div>
+    <div class="modal-footer"><button class="btn btn-o" onclick="closeEst()">Cancelar</button><button class="btn btn-p" onclick="saveEst()"><i class="ti ti-check"></i>Guardar cambios</button></div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLB()"><i class="ti ti-x"></i></button>
+  <img id="lb-img" src="" alt="Comprobante">
+  <a id="lb-link" href="#" target="_blank" style="color:#fff;font-size:12px;text-decoration:underline">Abrir en Drive</a>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   ESTADO GLOBAL
+════════════════════════════════════════════════════════════ */
+var SCRIPT_URL = localStorage.getItem('px4_script_url') || '';
+var driveConnected = false;
+
+const DEF_PARAMS={
+  pptoDiego:472681.40,
+  // ── COSTOS DE ARRANQUE ──
+  rentaCasa:18000,
+  trasladoV:6000,
+  trasladoP:13000,
+  bandolas:1750,
+  herreria:6000,
+  boleto:3200,
+  escaleras:22500,
+  // ── DESTAJISTAS ──
+  costoDestajistas:274362.40,
+  anticipoTrabajo:15000,
+  anticipoFusion:2000,
+  retUnifibra:1,
+  volUnifibra:37312,
+  semaAnticipoId:'S2',
+  // ── OTROS GASTOS OPERATIVOS ──
+  gasolina:10000,
+  rentaCarros:20000,
+  bodega:10000,
+  // ── NÓMINA DIEGO ──
+  nomina:40000,
+};
+const DEF_CONCEPTOS=[
+  // ── COSTOS DE ARRANQUE ──
+  {id:'renta-casa',     nombre:'Renta casa (mes + depósito)',       ppto:18000, grupo:'arranque'},
+  {id:'traslado-v',     nombre:'Traslado vehículos Aguas-Pachuca',  ppto:6000,  grupo:'arranque'},
+  {id:'traslado-p',     nombre:'Traslado personal',                 ppto:13000, grupo:'arranque'},
+  {id:'bandolas',       nombre:'Bandolas provisionales',            ppto:1750,  grupo:'arranque'},
+  {id:'herreria',       nombre:'Herrería camioneta',                ppto:6000,  grupo:'arranque'},
+  {id:'boleto',         nombre:'Boleto avión Tijuana-AIFA',         ppto:3200,  grupo:'arranque'},
+  {id:'escaleras',      nombre:'Escaleras medio uso',               ppto:22500, grupo:'arranque'},
+  // ── DESTAJISTAS ──
+  {id:'anticipo-t',     nombre:'Anticipo brigadas de trabajo',      ppto:15000, grupo:'destajistas'},
+  {id:'anticipo-f',     nombre:'Anticipo brigadas de fusión',       ppto:2000,  grupo:'destajistas'},
+  {id:'estimaciones',   nombre:'Estimaciones destajistas',          ppto:257362.40, grupo:'destajistas'},
+  // ── OTROS GASTOS OPERATIVOS ──
+  {id:'gasolina',       nombre:'Gasolina',                          ppto:10000, grupo:'operativo'},
+  {id:'renta-carros',   nombre:'Renta de 2 carros',                 ppto:20000, grupo:'operativo'},
+  {id:'bodega',         nombre:'Renta bodega',                      ppto:10000, grupo:'operativo'},
+  // ── NÓMINA DIEGO ──
+  {id:'nomina',         nombre:'Nómina Diego',                      ppto:40000, grupo:'nomina'},
+];
+const DEF_ACTIVIDADES=[{id:'A1',nombre:'Distribución aérea (fibra + strand)',unidad:'m',pgerd:16.44,pdiego:10,ejecuta:'Destajistas',retencion:true},{id:'A2',nombre:'Feeder / subfeeder aéreo',unidad:'m',pgerd:5.48,pdiego:4,ejecuta:'Destajistas',retencion:false},{id:'A3',nombre:'Fusión de Fibra Óptica (electrofusión)',unidad:'pza',pgerd:119.57,pdiego:0,ejecuta:'Diego directo',retencion:false},{id:'A4',nombre:'Cable de acero 1/4"',unidad:'m',pgerd:2.71,pdiego:2.6,ejecuta:'Destajistas',retencion:false},{id:'A5',nombre:'Raquetas (loops)',unidad:'pza',pgerd:299.72,pdiego:200,ejecuta:'Destajistas',retencion:false},{id:'A6',nombre:'Elaboración de Información de Finiquito',unidad:'m',pgerd:0.57,pdiego:0,ejecuta:'Diego directo',retencion:false},{id:'A7',nombre:'R-OLT',unidad:'pza',pgerd:2800,pdiego:2100,ejecuta:'Diego directo',retencion:false},{id:'A8',nombre:'Intervención ACE',unidad:'pza',pgerd:129.75,pdiego:85,ejecuta:'Destajistas',retencion:false},{id:'A9',nombre:'Instalación CE',unidad:'pza',pgerd:129.75,pdiego:85,ejecuta:'Destajistas',retencion:false}];
+const DEF_SEMANAS=[{id:'S1',label:'Semana 1'},{id:'S2',label:'Semana 2'},{id:'S3',label:'Semana 3'},{id:'S4',label:'Semana 4'}];
+
+function ls(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+let params      =ls('px4_params',    DEF_PARAMS);
+let conceptos   =ls('px4_conceptos', DEF_CONCEPTOS);
+let actividades =ls('px4_acts',      DEF_ACTIVIDADES);
+let semanas     =ls('px4_semanas',   DEF_SEMANAS);
+let movimientos =ls('px4_movs',      []);
+let estimaciones=ls('px4_ests',      []);
+let extras      =ls('px4_extras',    []);
+let pendingImgs =[];  // [{name, data(base64), file}]
+
+function saveLocal(){
+  lsSet('px4_params',params);lsSet('px4_conceptos',conceptos);
+  lsSet('px4_acts',actividades);lsSet('px4_semanas',semanas);
+  lsSet('px4_movs',movimientos);lsSet('px4_ests',estimaciones);
+  lsSet('px4_extras',extras);
+}
+
+/* ════════════════════════════════════════════════════════════
+   DRIVE API
+════════════════════════════════════════════════════════════ */
+async function api(payload){
+  if(!SCRIPT_URL) throw new Error('No conectado a Drive');
+  const res = await fetch(SCRIPT_URL, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  // no-cors: no podemos leer la respuesta directamente en fetch.
+  // Usamos un iframe trick via URL con parámetros GET para operaciones de lectura
+  // y POST para escritura (aceptando que no-cors no devuelve body).
+  return {ok:true};
+}
+
+// ── COMUNICACION CON APPS SCRIPT VIA JSONP (sin CORS) ──────────
+// Apps Script acepta peticiones GET con callback=?
+// Para POST usamos un iframe con formulario oculto
+
+function apiGet(action) {
+  return new Promise(function(resolve, reject) {
+    if(!SCRIPT_URL){ reject(new Error('Sin URL')); return; }
+    var cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random()*9999);
+    var script  = document.createElement('script');
+    var timer   = setTimeout(function(){
+      delete window[cbName];
+      document.head.removeChild(script);
+      reject(new Error('Timeout'));
+    }, 15000);
+    window[cbName] = function(data){
+      clearTimeout(timer);
+      delete window[cbName];
+      document.head.removeChild(script);
+      resolve(data);
+    };
+    script.src = SCRIPT_URL + '?action=' + encodeURIComponent(action) + '&callback=' + cbName + '&t=' + Date.now();
+    script.onerror = function(){
+      clearTimeout(timer);
+      delete window[cbName];
+      try{ document.head.removeChild(script); }catch(e){}
+      reject(new Error('Script error'));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+function apiPost(payload) {
+  return new Promise(function(resolve, reject) {
+    if(!SCRIPT_URL){ resolve({ok:false, error:'Sin URL'}); return; }
+    // Usamos fetch con redirect:follow que evita el preflight CORS
+    // Apps Script con acceso "Cualquier usuario" acepta esto
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: {'Content-Type': 'text/plain'}
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){ resolve(data); })
+    .catch(function(err){
+      // Fallback: intentar via GET con payload en query string (para init y operaciones simples)
+      console.warn('POST fallido, intentando GET fallback:', err.message);
+      apiGet(payload.action)
+        .then(resolve)
+        .catch(function(){ resolve({ok:false, error: err.message}); });
+    });
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   SETUP / CONEXIÓN
+════════════════════════════════════════════════════════════ */
+async function conectarDrive(){
+  const url = document.getElementById('setup-url').value.trim();
+  if(!url || !url.includes('script.google.com')){
+    document.getElementById('setup-result').innerHTML='<span style="color:var(--red)">⚠ Pega la URL completa de Apps Script</span>';
+    return;
+  }
+  SCRIPT_URL = url;
+  localStorage.setItem('px4_script_url', url);
+  document.getElementById('setup-result').innerHTML='<span style="color:var(--orange)">⏳ Conectando e inicializando...</span>';
+  try {
+    const res = await apiPost({action:'init'});
+    if(res && res.ok){
+      driveConnected = true;
+      updateConnBadge(true);
+      // Guardar también params en drive
+      await syncParamsToDrive();
+      document.getElementById('setup-result').innerHTML=`
+        <div style="color:var(--green);font-weight:600">✓ Conectado correctamente</div>
+        <div style="font-size:12px;color:var(--gray-400);margin-top:4px">
+          📊 <a href="${res.spreadsheetUrl}" target="_blank" style="color:var(--steel)">Ver Spreadsheet</a> &nbsp;
+          📁 <a href="${res.folderUrl}" target="_blank" style="color:var(--steel)">Ver carpeta Drive</a>
+        </div>`;
+      showAlert('¡Conectado a Google Drive! Los datos se guardarán automáticamente.','ok');
+    } else {
+      document.getElementById('setup-result').innerHTML='<span style="color:var(--red)">⚠ Error: ' + (res?.error||'Sin respuesta') + '</span>';
+    }
+  } catch(e) {
+    document.getElementById('setup-result').innerHTML='<span style="color:var(--red)">⚠ Error de conexión: ' + e.message + '</span>';
+  }
+}
+
+async function checkConnection(){
+  if(!SCRIPT_URL) return;
+  try {
+    const res = await apiGet('ping');
+    driveConnected = !!(res && res.ok);
+    updateConnBadge(driveConnected);
+    if(driveConnected) await syncFromDrive();
+  } catch(e) {
+    // Si falla JSONP, intentar fetch directo (funciona cuando se abre desde Drive/servidor)
+    try {
+      const r2 = await fetch(SCRIPT_URL + '?action=ping&t=' + Date.now());
+      const d2 = await r2.json();
+      driveConnected = !!(d2 && d2.ok);
+    } catch(e2) { driveConnected = false; }
+    updateConnBadge(driveConnected);
+    if(driveConnected) await syncFromDrive();
+  }
+}
+
+function updateConnBadge(ok){
+  const b = document.getElementById('conn-status');
+  if(ok){
+    b.className='conn-badge conn-ok';
+    b.innerHTML='<i class="ti ti-cloud-check"></i>Drive conectado';
+  } else if(SCRIPT_URL) {
+    b.className='conn-badge conn-off';
+    b.innerHTML='<i class="ti ti-cloud-off"></i>Sin conexión';
+  } else {
+    b.className='conn-badge conn-off';
+    b.innerHTML='<i class="ti ti-cloud-off"></i>Sin Drive';
+  }
+  // Actualizar hint en captura
+  const hint = document.getElementById('upload-dest-hint');
+  if(hint) hint.textContent = ok ? 'JPG, PNG — se suben a Google Drive automáticamente' : 'JPG, PNG — se guardan localmente (conecta Drive para subir a la nube)';
+}
+
+async function syncFromDrive(){
+  if(!SCRIPT_URL||!driveConnected) return;
+  try {
+    setSyncBadge(true);
+    const res = await apiPost({action:'getAll'});
+    if(res?.ok){
+      if(res.movimientos)  { movimientos  = res.movimientos;  lsSet('px4_movs', movimientos); }
+      if(res.estimaciones) { estimaciones = res.estimaciones; lsSet('px4_ests', estimaciones); }
+      if(res.config){
+        if(res.config.params)      { params      = res.config.params;      lsSet('px4_params',    params); }
+        if(res.config.conceptos)   { conceptos   = res.config.conceptos;   lsSet('px4_conceptos', conceptos); }
+        if(res.config.actividades) { actividades = res.config.actividades; lsSet('px4_acts',      actividades); }
+        if(res.config.semanas)     { semanas     = res.config.semanas;     lsSet('px4_semanas',   semanas); }
+        if(res.config.extras)      { extras      = res.config.extras;      lsSet('px4_extras',    extras); }
+      }
+    }
+    populateAll();renderDashboard();renderMovimientos();
+    setSyncBadge(false);
+    showAlert('Sincronizado con Google Drive ✓','ok');
+  } catch(e) { setSyncBadge(false); console.error(e); }
+}
+
+async function syncParamsToDrive(){
+  if(!driveConnected) return;
+  try {
+    await apiPost({action:'saveConfig', data:{params,conceptos,actividades,semanas,extras}});
+  } catch(e){ console.error('syncParams error:', e); }
+}
+
+function setSyncBadge(syncing){
+  const b = document.getElementById('conn-status');
+  if(syncing){
+    b.className='conn-badge conn-sync';
+    b.innerHTML='<i class="ti ti-refresh" style="animation:spin 1s linear infinite"></i>Sincronizando...';
+  } else if(driveConnected) {
+    updateConnBadge(true);
+  }
+}
+
+async function migrarADrive(){
+  if(!driveConnected){ showAlert('Primero conecta a Drive.','warn'); return; }
+  const res = document.getElementById('migrar-result');
+  res.innerHTML='⏳ Migrando datos...';
+  try {
+    // Primero params
+    await syncParamsToDrive();
+    // Movimientos
+    let mOk=0;
+    for(const m of movimientos){
+      const r = await apiPost({action:'saveMovimiento', data: m});
+      if(r?.ok) mOk++;
+    }
+    // Estimaciones
+    let eOk=0;
+    for(const e of estimaciones){
+      const r = await apiPost({action:'saveEstimacion', data: e});
+      if(r?.ok) eOk++;
+    }
+    res.innerHTML=`<span style="color:var(--green)">✓ Migrados: ${mOk} movimientos, ${eOk} estimaciones</span>`;
+    showAlert(`Migración completa: ${mOk} movimientos y ${eOk} estimaciones en Drive.`,'ok');
+  } catch(e) {
+    res.innerHTML='<span style="color:var(--red)">Error: ' + e.message + '</span>';
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   UTILS
+════════════════════════════════════════════════════════════ */
+function fmt(n){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(+n||0);}
+function fmtD(n){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:2,maximumFractionDigits:2}).format(+n||0);}
+function pct(a,b){return b>0?Math.round((a/b)*100):0;}
+function cl(p){return p>=90?'danger':p>=70?'warn':'ok';}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+function origenBadge(o){
+  const cls={'David':'og-david','Fernel':'og-fernel','Diego':'og-diego'};
+  return o?`<span class="badge ${cls[o]||''}">${o}</span>`:'—';
+}
+
+function calcDiego(){
+  const p=params;
+
+  // ── 1. COSTOS DE ARRANQUE (presupuestados + extras tipo arranque) ──
+  const arranqueBase=(+p.rentaCasa||0)+(+p.trasladoV||0)+(+p.trasladoP||0)
+                    +(+p.bandolas||0)+(+p.herreria||0)+(+p.boleto||0)+(+p.escaleras||0);
+  const extrasArranque=extras.filter(e=>e.grupo==='arranque').reduce((s,e)=>s+(+e.monto||0),0);
+  const totalArranque=arranqueBase+extrasArranque;
+
+  // ── 2. DESTAJISTAS ──
+  let totalGerd=0,costoDestVar=0,costoDirVar=0,retUniAcum=0,volUniAcum=0;
+  estimaciones.forEach(e=>{
+    totalGerd+=(+e.totalGerd||0);
+    (e.desglose||[]).forEach(d=>{
+      if(d.vol<=0)return;
+      const act=actividades.find(a=>a.id===d.id)||{};
+      if(act.retencion){volUniAcum+=d.vol;retUniAcum+=d.vol*(+p.retUnifibra||1);}
+      if(act.ejecuta==='Diego directo') costoDirVar+=d.costoDiego;
+      else costoDestVar+=d.costoDiego;
+    });
+  });
+  const anticipoTrabajo=+p.anticipoTrabajo||0;
+  const anticipoFusion=+p.anticipoFusion||0;
+  const totalDestajistas=anticipoTrabajo+anticipoFusion+costoDestVar+costoDirVar;
+
+  // ── 3. OTROS GASTOS OPERATIVOS (presupuestados + extras tipo operativo) ──
+  const otrosBase=(+p.gasolina||0)+(+p.rentaCarros||0)+(+p.bodega||0);
+  const extrasOperativos=extras.filter(e=>e.grupo==='operativo').reduce((s,e)=>s+(+e.monto||0),0);
+  const totalOtros=otrosBase+extrasOperativos;
+
+  // ── 4. NÓMINA DIEGO ──
+  const nomina=+p.nomina||0;
+  const extrasSinGrupo=extras.filter(e=>!e.grupo||e.grupo==='otro').reduce((s,e)=>s+(+e.monto||0),0);
+
+  // ── 5. TOTALES ──
+  const totalErogaciones=totalArranque+totalDestajistas+totalOtros+nomina+extrasSinGrupo;
+  const pptoDiego=+p.pptoDiego||0;
+  const retencionGarantia=pptoDiego-totalErogaciones;
+  const pagoNetoDest=costoDestVar-retUniAcum-anticipoTrabajo-anticipoFusion;
+
+  return {
+    pptoDiego, totalGerd,
+    // Arranque
+    arranqueBase, extrasArranque, totalArranque,
+    // Destajistas
+    anticipoTrabajo, anticipoFusion, costoDestVar, costoDirVar,
+    totalDestajistas, retUniAcum, volUniAcum,
+    pagoNetoDest,
+    // Otros operativos
+    otrosBase, extrasOperativos, totalOtros,
+    // Nómina
+    nomina, extrasSinGrupo,
+    // Totales
+    totalErogaciones, retencionGarantia,
+  };
+}
+
+/* ════════════════════════════════════════════════════════════
+   POPULATE
+════════════════════════════════════════════════════════════ */
+function populateAll(){
+  const cOpts=conceptos.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  ['f-concepto','em-concepto'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=cOpts;});
+  const fil=document.getElementById('fil-concepto');
+  if(fil)fil.innerHTML='<option value="">Todos los conceptos</option>'+cOpts;
+  const sOpts=semanas.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+  ['f-semana','e-semana','em-semana','ee-semana','cfg-sem-anticipo'].forEach(id=>{
+    const e=document.getElementById(id);if(e){e.innerHTML=sOpts;if(id==='cfg-sem-anticipo')e.value=params.semaAnticipoId||'S2';}
+  });
+  const fs=document.getElementById('fil-semana');
+  if(fs)fs.innerHTML='<option value="">Todas las semanas</option>'+sOpts;
+}
+
+/* ════════════════════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════════════════════ */
+function renderDashboard(){
+  const tots={};
+  conceptos.forEach(c=>{tots[c.id]={g:0,i:0};});
+  movimientos.forEach(m=>{
+    if(!tots[m.concepto])tots[m.concepto]={g:0,i:0};
+    tots[m.concepto][m.tipo==='gasto'?'g':'i']+=(+m.monto||0);
+  });
+  const totalPpto=conceptos.reduce((s,c)=>s+(+c.ppto||0),0);
+  const totalGasto=Object.values(tots).reduce((s,v)=>s+v.g,0);
+  const totalIng=Object.values(tots).reduce((s,v)=>s+v.i,0);
+  const pg=pct(totalGasto,totalPpto);
+  const d=calcDiego();
+
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi al-navy"><div class="kpi-lbl">Presupuesto Diego</div><div class="kpi-val c-navy">${fmt(d.pptoDiego)}</div><div class="kpi-sub">Fijo del contrato</div></div>
+    <div class="kpi al-blue"><div class="kpi-lbl">Cobro GERD acumulado</div><div class="kpi-val c-info">${fmt(d.totalGerd)}</div><div class="kpi-sub">Estimaciones aceptadas</div></div>
+    <div class="kpi al-warn"><div class="kpi-lbl">Costo variable Diego</div><div class="kpi-val c-warn">${fmt(d.costoDestVar+d.costoDirVar)}</div><div class="kpi-sub">Sobre volumen aceptado</div></div>
+    <div class="kpi al-red"><div class="kpi-lbl">Total erogaciones Diego</div><div class="kpi-val c-danger">${fmt(d.totalErogaciones)}</div><div class="kpi-sub">Variable + fijos + extras</div></div>
+    <div class="kpi al-amber"><div class="kpi-lbl">Retención garantía</div><div class="kpi-val c-amber">${fmt(d.retencionGarantia)}</div><div class="kpi-sub">GERD retiene a Diego</div></div>
+    <div class="kpi al-green"><div class="kpi-lbl">Margen GERD estimado</div><div class="kpi-val c-ok">${fmt(d.totalGerd-d.totalErogaciones)}</div><div class="kpi-sub">Cobro − costo total</div></div>
+    <div class="kpi al-${cl(pg)}"><div class="kpi-lbl">Gasto operativo</div><div class="kpi-val c-${cl(pg)}">${fmt(totalGasto)}</div><div class="kpi-sub">${pg}% de ${fmt(totalPpto)}</div></div>
+  `;
+
+  // Agrupar conceptos por grupo
+  const grupos=[
+    {key:'arranque',   label:'Costos de arranque',       icon:'ti-rocket',     ppto:70450},
+    {key:'destajistas',label:'Destajistas',              icon:'ti-users',      ppto:274362.40},
+    {key:'operativo',  label:'Otros gastos operativos',  icon:'ti-gas-station',ppto:40000},
+    {key:'nomina',     label:'Nómina Diego',             icon:'ti-user-dollar',ppto:40000},
+  ];
+  const retPpto=47869;
+  const totalErog=calcDiego().totalErogaciones;
+  const retReal=472681.40-totalErog;
+
+  let html='';
+  grupos.forEach(g=>{
+    const misCons=conceptos.filter(c=>c.grupo===g.key);
+    const ejGrupo=misCons.reduce((s,c)=>s+(tots[c.id]?tots[c.id].g:0),0);
+    const pg2=pct(ejGrupo,g.ppto);const color=cl(pg2);
+    html+=`<div style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div style="font-size:12px;font-weight:700;color:var(--gray-700);display:flex;align-items:center;gap:5px">
+          <i class="ti ${g.icon}" style="font-size:14px"></i>${g.label}
+        </div>
+        <div style="font-size:11px;color:var(--gray-400)">${fmt(ejGrupo)} / ${fmt(g.ppto)}</div>
+      </div>
+      <div class="pb" style="height:10px;margin-bottom:6px"><div class="pf pf-${color}" style="width:${Math.min(pg2,100)}%"></div></div>`;
+    // Subconceptos
+    misCons.forEach(con=>{
+      const ej2=tots[con.id]?tots[con.id].g:0;
+      const p2=pct(ej2,+con.ppto);const col2=cl(p2);
+      html+=`<div style="display:flex;align-items:center;gap:10px;padding:5px 0 5px 12px;border-bottom:1px solid var(--gray-100)">
+        <div style="flex:1;min-width:0;font-size:12px;color:var(--gray-700)">${con.nombre}</div>
+        <div style="font-size:11px;color:var(--gray-400);min-width:120px;text-align:right">${fmt(ej2)} / ${fmt(con.ppto)}</div>
+        <div style="font-size:12px;font-weight:700;min-width:36px;text-align:right" class="c-${col2}">${p2}%</div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+
+  // Retención (siempre al final, calculada como residuo)
+  const retColor=retReal<0?'danger':retReal<retPpto*0.5?'warn':'ok';
+  html+=`<div style="background:#FEF9E7;border:1px solid #FDE68A;border-radius:var(--radius);padding:10px 12px;margin-top:4px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:12px;font-weight:700;color:#92400E;display:flex;align-items:center;gap:5px">
+        <i class="ti ti-shield-lock" style="font-size:14px"></i>Retención Diego (residuo)
+      </div>
+      <div style="font-size:11px;color:#92400E">${fmt(retPpto)} presupuestada</div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+      <div style="font-size:11px;color:#92400E">$472,681.40 − ${fmt(totalErog)}</div>
+      <div style="font-size:18px;font-weight:700;color:${retReal<0?'var(--red)':'#92400E'}">${fmt(retReal)}</div>
+    </div>
+  </div>`;
+
+  document.getElementById('concept-list').innerHTML=html;
+
+  document.getElementById('dash-est').innerHTML=estimaciones.length
+    ?estimaciones.map(e=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--gray-100);font-size:13px"><span><span class="badge bg-sem" style="margin-right:6px">${e.semana}</span>${e.num}</span><strong class="c-info">${fmt(e.totalGerd)}</strong></div>`).join('')
+      +`<div class="srow total"><span>Total</span><span class="c-info">${fmt(calcDiego().totalGerd)}</span></div>`
+    :`<div class="empty"><i class="ti ti-file-invoice"></i><p>Sin estimaciones</p></div>`;
+
+  document.getElementById('dash-dest').innerHTML=estimaciones.length
+    ?estimaciones.map(e=>{const cd=(e.desglose||[]).reduce((s,d)=>s+(+d.costoDiego||0),0);
+      return `<div style="padding:7px 0;border-bottom:1px solid var(--gray-100)">
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span><span class="badge bg-sem" style="margin-right:6px">${e.semana}</span>${e.num}</span><strong class="c-warn">${fmt(cd)}</strong></div>
+        ${(e.desglose||[]).filter(d=>d.vol>0).map(dd=>`<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400);padding:2px 0 0 10px"><span>${dd.nombre}</span><span>${fmt(dd.costoDiego)}</span></div>`).join('')}
+      </div>`;}).join('')+`<div class="srow total"><span>Total variable</span><span class="c-warn">${fmt(calcDiego().costoDestVar+calcDiego().costoDirVar)}</span></div>`
+    :`<div class="empty"><i class="ti ti-users"></i><p>Sin estimaciones</p></div>`;
+}
+
+/* ════════════════════════════════════════════════════════════
+   COMPROBANTES
+════════════════════════════════════════════════════════════ */
+function handleDragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('drag-over');}
+function handleDragLeave(e){document.getElementById('drop-zone').classList.remove('drag-over');}
+function handleDrop(e){e.preventDefault();document.getElementById('drop-zone').classList.remove('drag-over');handleFiles(e.dataTransfer.files);}
+
+function handleFiles(files){
+  Array.from(files).forEach(f=>{
+    if(!f.type.startsWith('image/'))return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      pendingImgs.push({name:f.name, data:ev.target.result, file:f, uploaded:false, fileId:null, fileUrl:null, viewUrl:null});
+      renderPreviews();
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+function renderPreviews(){
+  document.getElementById('thumb-preview').innerHTML=pendingImgs.map((img,i)=>`
+    <div class="thumb" onclick="openLB('${img.viewUrl||img.data}','${img.fileUrl||''}')">
+      <img src="${img.data}" alt="${img.name}">
+      ${img.uploaded?'<span class="thumb-link">Drive ✓</span>':''}
+      <button class="thumb-del" onclick="event.stopPropagation();pendingImgs.splice(${i},1);renderPreviews()" title="Quitar">×</button>
+    </div>`).join('');
+}
+
+async function uploadPendingImages(semanaLabel, movId){
+  if(!driveConnected) return pendingImgs.map(img=>({name:img.name, data:img.data, uploaded:false}));
+  const results=[];
+  for(let i=0;i<pendingImgs.length;i++){
+    const img=pendingImgs[i];
+    try{
+      const res=await apiPost({action:'uploadComprobante', data:{
+        base64:img.data, mimeType:img.file?.type||'image/jpeg',
+        filename:img.name, semana:semanaLabel, movimientoId:movId
+      }});
+      if(res?.ok){
+        results.push({name:img.name, fileId:res.fileId, fileUrl:res.fileUrl, viewUrl:res.viewUrl, uploaded:true});
+      } else {
+        results.push({name:img.name, data:img.data, uploaded:false});
+      }
+    }catch(e){
+      results.push({name:img.name, data:img.data, uploaded:false});
+    }
+  }
+  return results;
+}
+
+function openLB(src,driveUrl){
+  document.getElementById('lb-img').src=src;
+  const link=document.getElementById('lb-link');
+  if(driveUrl&&driveUrl!=='#'&&driveUrl!==''){link.href=driveUrl;link.style.display='block';}
+  else{link.style.display='none';}
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLB(){document.getElementById('lightbox').classList.remove('open');}
+
+/* ════════════════════════════════════════════════════════════
+   CAPTURA
+════════════════════════════════════════════════════════════ */
+async function registrar(){
+  const tipo=document.getElementById('f-tipo').value;
+  const fecha=document.getElementById('f-fecha').value;
+  const concepto=document.getElementById('f-concepto').value;
+  const monto=parseFloat(document.getElementById('f-monto').value);
+  const origen=document.getElementById('f-origen').value;
+  const proveedor=document.getElementById('f-proveedor').value.trim();
+  const semanaId=document.getElementById('f-semana').value;
+  const folio=document.getElementById('f-folio').value.trim();
+  const notas=document.getElementById('f-notas').value.trim();
+  if(!fecha||!concepto||!monto||monto<=0){showAlert('Completa: fecha, concepto y monto.','warn');return;}
+  const sObj=semanas.find(s=>s.id===semanaId);
+  const cObj=conceptos.find(c=>c.id===concepto);
+  const movId=uid();
+
+  // Subir comprobantes a Drive si está conectado
+  let comprobantes=[];
+  if(pendingImgs.length>0){
+    showAlert('Subiendo comprobantes a Drive...','ok');
+    comprobantes=await uploadPendingImages(sObj?.label||semanaId, movId);
+  }
+
+  const mov={id:movId,tipo,fecha,concepto,conceptoNombre:cObj?.nombre||concepto,
+    monto,origen,proveedor,semana:sObj?.label||semanaId,semanaId,folio,notas,
+    comprobantes};
+
+  movimientos.unshift(mov);
+  saveLocal();
+
+  // Guardar en Drive
+  if(driveConnected){
+    apiPost({action:'saveMovimiento', data:mov}).catch(()=>{});
+  }
+
+  ['f-monto','f-proveedor','f-folio','f-notas'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('f-origen').value='David';
+  pendingImgs=[];renderPreviews();
+  renderDashboard();renderMovimientos();
+  showAlert(`Guardado: ${fmt(monto)} — ${cObj?.nombre||concepto}${driveConnected?' ✓ Drive':''}`,'ok');
+}
+
+/* ════════════════════════════════════════════════════════════
+   MOVIMIENTOS
+════════════════════════════════════════════════════════════ */
+function renderMovimientos(){
+  const fC=document.getElementById('fil-concepto')?.value||'';
+  const fS=document.getElementById('fil-semana')?.value||'';
+  const fO=document.getElementById('fil-origen')?.value||'';
+  const fT=document.getElementById('fil-tipo')?.value||'';
+  const list=movimientos.filter(m=>{
+    if(fC&&m.concepto!==fC)return false;
+    if(fS&&m.semanaId!==fS)return false;
+    if(fO&&m.origen!==fO)return false;
+    if(fT&&m.tipo!==fT)return false;
+    return true;
+  });
+  const cont=document.getElementById('tx-list');
+  if(!list.length){cont.innerHTML='<div class="empty"><i class="ti ti-inbox"></i><p>Sin movimientos</p></div>';return;}
+  cont.innerHTML=`<div style="overflow-x:auto"><table class="tbl" style="min-width:700px">
+    <thead><tr>
+      <th style="width:80px">Fecha</th><th style="width:56px">Tipo</th>
+      <th>Concepto / Proveedor</th>
+      <th style="width:64px">Origen</th>
+      <th style="width:72px">Semana</th>
+      <th style="width:76px">Folio</th>
+      <th style="width:60px;text-align:center">Comp.</th>
+      <th class="num" style="width:92px">Monto</th>
+      <th style="width:68px;text-align:center">Acciones</th>
+    </tr></thead>
+    <tbody>${list.map(m=>{
+      const comps=m.comprobantes||m.imgs||[];
+      const compHtml=comps.length
+        ?comps.map(c=>`<button class="btn-icon" onclick="openLB('${c.viewUrl||c.data||''}','${c.fileUrl||''}')" title="${c.name||''}"><i class="ti ti-photo" style="font-size:16px;color:var(--steel)"></i></button>${c.uploaded?'<i class="ti ti-cloud-check" style="font-size:11px;color:var(--green)" title="En Drive"></i>':''}`).join('')
+        :'<span style="color:var(--gray-200)">—</span>';
+      return `<tr>
+        <td style="font-size:12px">${m.fecha||'—'}</td>
+        <td><span class="badge bg-${m.tipo}">${m.tipo==='gasto'?'Gasto':'Ant.'}</span></td>
+        <td>
+          <div style="font-size:13px;font-weight:500">${m.conceptoNombre||''}</div>
+          ${m.proveedor?`<div style="font-size:11px;color:var(--gray-400)">${m.proveedor}</div>`:''}
+          ${m.notas?`<div style="font-size:11px;color:var(--gray-400);font-style:italic">${m.notas}</div>`:''}
+        </td>
+        <td>${origenBadge(m.origen)}</td>
+        <td><span class="badge bg-sem">${m.semana||'—'}</span></td>
+        <td style="font-size:11px;color:var(--gray-400)">${m.folio||'—'}</td>
+        <td style="text-align:center">${compHtml}</td>
+        <td class="num" style="font-weight:700;color:${m.tipo==='gasto'?'var(--red)':'var(--green)'}">
+          ${m.tipo==='gasto'?'−':'+'}${fmt(m.monto)}</td>
+        <td style="text-align:center;white-space:nowrap">
+          <button class="btn-icon" onclick="openMov('${m.id}')" title="Editar" style="color:var(--steel)"><i class="ti ti-edit" style="font-size:16px"></i></button>
+          <button class="btn-icon" onclick="delMov('${m.id}')" title="Eliminar" style="color:var(--red)"><i class="ti ti-trash" style="font-size:16px"></i></button>
+        </td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function delMov(id){
+  if(!confirm('¿Eliminar este movimiento?'))return;
+  movimientos=movimientos.filter(m=>m.id!==id);
+  saveLocal();
+  if(driveConnected) apiPost({action:'deleteMovimiento', id}).catch(()=>{});
+  renderDashboard();renderMovimientos();
+}
+
+function openMov(id){
+  const m=movimientos.find(x=>x.id===id);if(!m)return;
+  const cOpts=conceptos.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  document.getElementById('em-concepto').innerHTML=cOpts;
+  const sOpts=semanas.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+  document.getElementById('em-semana').innerHTML=sOpts;
+  document.getElementById('em-id').value=m.id;
+  document.getElementById('em-tipo').value=m.tipo;
+  document.getElementById('em-fecha').value=m.fecha||'';
+  document.getElementById('em-concepto').value=m.concepto;
+  document.getElementById('em-monto').value=m.monto;
+  document.getElementById('em-origen').value=m.origen||'David';
+  document.getElementById('em-proveedor').value=m.proveedor||'';
+  document.getElementById('em-semana').value=m.semanaId||semanas[0]?.id;
+  document.getElementById('em-folio').value=m.folio||'';
+  document.getElementById('em-notas').value=m.notas||'';
+  document.getElementById('modal-mov').classList.add('open');
+}
+function closeMov(){document.getElementById('modal-mov').classList.remove('open');}
+function saveMov(){
+  const id=document.getElementById('em-id').value;
+  const idx=movimientos.findIndex(m=>m.id===id);if(idx<0)return;
+  const semId=document.getElementById('em-semana').value;
+  const sObj=semanas.find(s=>s.id===semId);
+  const cId=document.getElementById('em-concepto').value;
+  const cObj=conceptos.find(c=>c.id===cId);
+  const monto=parseFloat(document.getElementById('em-monto').value)||0;
+  if(!monto){showAlert('El monto no puede ser cero.','warn');return;}
+  movimientos[idx]={...movimientos[idx],tipo:document.getElementById('em-tipo').value,fecha:document.getElementById('em-fecha').value,concepto:cId,conceptoNombre:cObj?.nombre||cId,monto,origen:document.getElementById('em-origen').value,proveedor:document.getElementById('em-proveedor').value.trim(),semanaId:semId,semana:sObj?.label||semId,folio:document.getElementById('em-folio').value.trim(),notas:document.getElementById('em-notas').value.trim()};
+  saveLocal();
+  if(driveConnected) apiPost({action:'updateMovimiento', data:movimientos[idx]}).catch(()=>{});
+  closeMov();renderDashboard();renderMovimientos();
+  showAlert('Movimiento actualizado.','ok');
+}
+
+/* ════════════════════════════════════════════════════════════
+   ESTIMACIONES
+════════════════════════════════════════════════════════════ */
+function buildEstTbody(){
+  document.getElementById('est-tbody').innerHTML=actividades.map(a=>`
+    <tr>
+      <td style="font-size:13px">${a.nombre}</td>
+      <td style="font-size:12px;color:var(--gray-400)">${a.unidad}</td>
+      <td><input type="number" id="ev-${a.id}" min="0" step="0.01" placeholder="0" oninput="calcEst()"></td>
+      <td class="num"><input type="number" id="epg-${a.id}" value="${a.pgerd}" min="0" step="0.01" oninput="calcEst()"></td>
+      <td class="num" id="eg-${a.id}" style="font-weight:600;color:var(--steel)">—</td>
+      <td class="num"><input type="number" id="epd-${a.id}" value="${a.pdiego}" min="0" step="0.01" oninput="calcEst()"></td>
+      <td class="num" id="ed-${a.id}" style="font-weight:600;color:var(--orange)">—</td>
+      <td style="text-align:center">${a.retencion?`<span class="badge bg-ret">$${params.retUnifibra}/m</span>`:'—'}</td>
+      <td style="font-size:12px;color:var(--gray-400)">${a.ejecuta||''}</td>
+    </tr>`).join('');
+  calcEst();
+}
+function calcEst(){
+  let tg=0,td=0,tret=0;
+  actividades.forEach(a=>{
+    const vol=parseFloat(document.getElementById('ev-'+a.id)?.value)||0;
+    const pg=parseFloat(document.getElementById('epg-'+a.id)?.value)||a.pgerd;
+    const pd=parseFloat(document.getElementById('epd-'+a.id)?.value)||a.pdiego;
+    const cg=vol*pg;const cd=vol*pd;tg+=cg;td+=cd;
+    if(a.retencion)tret+=vol*(+params.retUnifibra||1);
+    const eg=document.getElementById('eg-'+a.id);if(eg)eg.textContent=vol>0?fmt(cg):'—';
+    const ed=document.getElementById('ed-'+a.id);if(ed)ed.textContent=vol>0?fmt(cd):'—';
+  });
+  document.getElementById('est-tfoot').innerHTML=`<tr>
+    <td colspan="4" style="text-align:right;font-size:12px">Totales</td>
+    <td class="num" style="color:var(--steel)">${fmt(tg)}</td><td></td>
+    <td class="num" style="color:var(--orange)">${fmt(td)}</td>
+    <td colspan="2" style="font-size:11px;color:var(--gray-400)">Ret. unifibra: ${fmt(tret)}</td>
+  </tr>`;
+}
+async function guardarEstimacion(){
+  const num=document.getElementById('e-num').value.trim()||('Est. '+(estimaciones.length+1));
+  const semId=document.getElementById('e-semana').value;
+  const sObj=semanas.find(s=>s.id===semId);
+  const desglose=actividades.map(a=>{
+    const vol=parseFloat(document.getElementById('ev-'+a.id)?.value)||0;
+    const pg=parseFloat(document.getElementById('epg-'+a.id)?.value)||a.pgerd;
+    const pd=parseFloat(document.getElementById('epd-'+a.id)?.value)||a.pdiego;
+    const ret=a.retencion&&vol>0?vol*(+params.retUnifibra||1):0;
+    return {id:a.id,nombre:a.nombre,unidad:a.unidad,vol,pgerd:pg,pdiego:pd,ejecuta:a.ejecuta,retencion:a.retencion,cobroGerd:vol*pg,costoDiego:vol*pd,retencionMonto:ret};
+  });
+  const totalGerd=desglose.reduce((s,d)=>s+d.cobroGerd,0);
+  const totalCostoDiego=desglose.reduce((s,d)=>s+d.costoDiego,0);
+  const totalRet=desglose.reduce((s,d)=>s+d.retencionMonto,0);
+  if(totalGerd===0){showAlert('Captura al menos un volumen.','warn');return;}
+  const est={id:uid(),num,semana:sObj?.label||semId,semanaId:semId,desglose,totalGerd,totalCostoDiego,totalRet,fecha:today()};
+  estimaciones.push(est);
+  saveLocal();
+  if(driveConnected) apiPost({action:'saveEstimacion', data:est}).catch(()=>{});
+  actividades.forEach(a=>{const el=document.getElementById('ev-'+a.id);if(el)el.value='';});
+  calcEst();document.getElementById('e-num').value='';
+  renderEstimaciones();renderDashboard();
+  showAlert(`"${num}" guardada — Cobro GERD: ${fmt(totalGerd)} | Costo Diego: ${fmt(totalCostoDiego)}`,'ok');
+}
+function delEst(id){
+  if(!confirm('¿Eliminar esta estimación?'))return;
+  estimaciones=estimaciones.filter(e=>e.id!==id);
+  saveLocal();
+  if(driveConnected) apiPost({action:'deleteEstimacion', id}).catch(()=>{});
+  renderEstimaciones();renderDashboard();renderDiego();
+}
+function renderEstimaciones(){
+  const cont=document.getElementById('estimaciones-guardadas');
+  if(!estimaciones.length){cont.innerHTML='';return;}
+  cont.innerHTML=estimaciones.map(e=>`
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div><strong style="font-size:15px">${e.num}</strong><span class="badge bg-sem" style="margin:0 8px">${e.semana}</span><span style="font-size:12px;color:var(--gray-400)">${e.fecha||''}</span></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-o btn-sm" onclick="openEst('${e.id}')"><i class="ti ti-edit"></i>Editar</button>
+          <button class="btn-d" onclick="delEst('${e.id}')"><i class="ti ti-trash"></i>Eliminar</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto"><table class="tbl" style="min-width:660px">
+        <thead><tr><th>Actividad</th><th>Unid.</th><th>Vol.</th><th class="num">P.GERD</th><th class="num">Cobro GERD</th><th class="num">P.Diego</th><th class="num">Costo Diego</th><th class="num">Retención</th><th>Ejecuta</th></tr></thead>
+        <tbody>${(e.desglose||[]).filter(d=>d.vol>0).map(d=>`<tr>
+          <td>${d.nombre}</td><td style="color:var(--gray-400)">${d.unidad}</td><td>${d.vol}</td>
+          <td class="num" style="color:var(--gray-400)">${fmtD(d.pgerd)}</td>
+          <td class="num" style="font-weight:600;color:var(--steel)">${fmt(d.cobroGerd)}</td>
+          <td class="num" style="color:var(--gray-400)">${fmtD(d.pdiego)}</td>
+          <td class="num" style="font-weight:600;color:var(--orange)">${fmt(d.costoDiego)}</td>
+          <td class="num" style="color:var(--red)">${d.retencionMonto>0?fmt(d.retencionMonto):'—'}</td>
+          <td style="font-size:12px;color:var(--gray-400)">${d.ejecuta||'—'}</td>
+        </tr>`).join('')}</tbody>
+        <tfoot><tr>
+          <td colspan="4" style="text-align:right">Totales</td>
+          <td class="num" style="color:var(--steel)">${fmt(e.totalGerd)}</td><td></td>
+          <td class="num" style="color:var(--orange)">${fmt(e.totalCostoDiego)}</td>
+          <td class="num" style="color:var(--red)">${fmt(e.totalRet)}</td><td></td>
+        </tr></tfoot>
+      </table></div>
+    </div>`).join('');
+}
+function openEst(id){
+  const e=estimaciones.find(x=>x.id===id);if(!e)return;
+  const sOpts=semanas.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+  document.getElementById('ee-semana').innerHTML=sOpts;
+  document.getElementById('ee-id').value=id;
+  document.getElementById('ee-num').value=e.num||'';
+  document.getElementById('ee-semana').value=e.semanaId||semanas[0]?.id;
+  document.getElementById('ee-tbody').innerHTML=actividades.map(a=>{
+    const d=(e.desglose||[]).find(d=>d.id===a.id)||{vol:0,pgerd:a.pgerd,pdiego:a.pdiego,cobroGerd:0,costoDiego:0};
+    return `<tr>
+      <td style="font-size:12px">${a.nombre}</td>
+      <td style="font-size:11px;color:var(--gray-400)">${a.unidad}</td>
+      <td><input type="number" id="ee-vol-${a.id}" value="${d.vol||0}" min="0" step="0.01" oninput="calcEE()" style="width:80px"></td>
+      <td class="num"><input type="number" id="ee-pg-${a.id}" value="${d.pgerd||a.pgerd}" min="0" step="0.01" oninput="calcEE()" style="width:82px"></td>
+      <td class="num" id="ee-cg-${a.id}" style="font-weight:600;color:var(--steel)">${d.cobroGerd>0?fmt(d.cobroGerd):'—'}</td>
+      <td class="num"><input type="number" id="ee-pd-${a.id}" value="${d.pdiego||a.pdiego}" min="0" step="0.01" oninput="calcEE()" style="width:82px"></td>
+      <td class="num" id="ee-cd-${a.id}" style="font-weight:600;color:var(--orange)">${d.costoDiego>0?fmt(d.costoDiego):'—'}</td>
+    </tr>`;
+  }).join('');
+  calcEE();
+  document.getElementById('modal-est').classList.add('open');
+}
+function calcEE(){
+  let tg=0,td=0;
+  actividades.forEach(a=>{
+    const vol=parseFloat(document.getElementById('ee-vol-'+a.id)?.value)||0;
+    const pg=parseFloat(document.getElementById('ee-pg-'+a.id)?.value)||a.pgerd;
+    const pd=parseFloat(document.getElementById('ee-pd-'+a.id)?.value)||a.pdiego;
+    const cg=vol*pg;const cd=vol*pd;tg+=cg;td+=cd;
+    const ecg=document.getElementById('ee-cg-'+a.id);if(ecg)ecg.textContent=vol>0?fmt(cg):'—';
+    const ecd=document.getElementById('ee-cd-'+a.id);if(ecd)ecd.textContent=vol>0?fmt(cd):'—';
+  });
+  document.getElementById('ee-tfoot').innerHTML=`<tr><td colspan="4" style="text-align:right;font-size:12px">Totales</td><td class="num" style="color:var(--steel)">${fmt(tg)}</td><td></td><td class="num" style="color:var(--orange)">${fmt(td)}</td></tr>`;
+}
+function closeEst(){document.getElementById('modal-est').classList.remove('open');}
+async function saveEst(){
+  const id=document.getElementById('ee-id').value;
+  const idx=estimaciones.findIndex(e=>e.id===id);if(idx<0)return;
+  const num=document.getElementById('ee-num').value.trim()||estimaciones[idx].num;
+  const semId=document.getElementById('ee-semana').value;
+  const sObj=semanas.find(s=>s.id===semId);
+  const desglose=actividades.map(a=>{
+    const vol=parseFloat(document.getElementById('ee-vol-'+a.id)?.value)||0;
+    const pg=parseFloat(document.getElementById('ee-pg-'+a.id)?.value)||a.pgerd;
+    const pd=parseFloat(document.getElementById('ee-pd-'+a.id)?.value)||a.pdiego;
+    const ret=a.retencion&&vol>0?vol*(+params.retUnifibra||1):0;
+    return {id:a.id,nombre:a.nombre,unidad:a.unidad,vol,pgerd:pg,pdiego:pd,ejecuta:a.ejecuta,retencion:a.retencion,cobroGerd:vol*pg,costoDiego:vol*pd,retencionMonto:ret};
+  });
+  const totalGerd=desglose.reduce((s,d)=>s+d.cobroGerd,0);
+  const totalCostoDiego=desglose.reduce((s,d)=>s+d.costoDiego,0);
+  const totalRet=desglose.reduce((s,d)=>s+d.retencionMonto,0);
+  estimaciones[idx]={...estimaciones[idx],num,semana:sObj?.label||semId,semanaId:semId,desglose,totalGerd,totalCostoDiego,totalRet};
+  saveLocal();
+  if(driveConnected) apiPost({action:'updateEstimacion', data:estimaciones[idx]}).catch(()=>{});
+  closeEst();renderEstimaciones();renderDashboard();renderDiego();
+  showAlert(`Estimación "${num}" actualizada.`,'ok');
+}
+
+/* ════════════════════════════════════════════════════════════
+   LIQUIDACIÓN DIEGO
+════════════════════════════════════════════════════════════ */
+function renderDiego(){
+  const d=calcDiego(); const p=params;
+  const semDesc=semanas.find(s=>s.id===p.semaAnticipoId)?.label||p.semaAnticipoId;
+  const retMax=(+p.volUnifibra||37312)*(+p.retUnifibra||1);
+
+  // Presupuestos por grupo
+  const pptoArranque=70450;
+  const pptoDestajistas=274362.40;
+  const pptoOtros=40000;
+  const pptoNomina=40000;
+  const pptoRetencion=47869;
+
+  // Variaciones (real vs presupuesto)
+  const varArranque=d.totalArranque-pptoArranque;
+  const varOtros=d.totalOtros-pptoOtros;
+  const varNomina=d.nomina-pptoNomina;
+
+  function varBadge(v){
+    if(v===0)return '';
+    const cls=v>0?'c-danger':'c-ok';
+    const sign=v>0?'▲':'▼';
+    return `<span class="${cls}" style="font-size:11px;margin-left:6px">${sign} ${fmt(Math.abs(v))}</span>`;
+  }
+
+  document.getElementById('diego-content').innerHTML=`
+  <div class="info-box"><i class="ti ti-info-circle" style="flex-shrink:0;font-size:16px"></i>
+    <span>Presupuesto Diego = <strong>${fmt(d.pptoDiego)}</strong> (fijo). 
+    La <strong>retención</strong> es el residuo entre el presupuesto y lo erogado real. 
+    Si algún grupo se excede, la retención baja automáticamente.</span>
+  </div>
+
+  <!-- RESUMEN EJECUTIVO -->
+  <div class="card">
+    <div class="card-title"><span><i class="ti ti-layout-list" style="margin-right:5px"></i>Resumen ejecutivo — Presupuesto vs Real</span></div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr>
+        <th style="width:30%">Grupo</th>
+        <th class="num" style="width:18%">Presupuestado</th>
+        <th class="num" style="width:18%">Erogado real</th>
+        <th class="num" style="width:18%">Variación</th>
+        <th style="width:16%">Estado</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">Costos de arranque</td>
+          <td class="num">${fmt(pptoArranque)}</td>
+          <td class="num" style="font-weight:600">${fmt(d.totalArranque)}</td>
+          <td class="num ${varArranque>0?'c-danger':varArranque<0?'c-ok':''}">${varArranque===0?'—':(varArranque>0?'+ ':'− ')+fmt(Math.abs(varArranque))}</td>
+          <td><span class="badge ${varArranque>0?'bg-gasto':varArranque<0?'bg-ingreso':'bg-sem'}">${varArranque>0?'Excedido':varArranque<0?'Ahorro':'En presupuesto'}</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Destajistas</td>
+          <td class="num">${fmt(pptoDestajistas)}</td>
+          <td class="num" style="font-weight:600">${fmt(d.totalDestajistas)}</td>
+          <td class="num ${d.totalDestajistas>pptoDestajistas?'c-danger':d.totalDestajistas<pptoDestajistas?'c-ok':''}">${d.totalDestajistas===pptoDestajistas?'—':(d.totalDestajistas>pptoDestajistas?'+ ':'− ')+fmt(Math.abs(d.totalDestajistas-pptoDestajistas))}</td>
+          <td><span class="badge ${d.totalDestajistas>pptoDestajistas?'bg-gasto':d.totalDestajistas<pptoDestajistas?'bg-ingreso':'bg-sem'}">${d.totalDestajistas>pptoDestajistas?'Excedido':d.totalDestajistas<pptoDestajistas?'Ahorro':'En presupuesto'}</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Otros gastos operativos</td>
+          <td class="num">${fmt(pptoOtros)}</td>
+          <td class="num" style="font-weight:600">${fmt(d.totalOtros)}</td>
+          <td class="num ${varOtros>0?'c-danger':varOtros<0?'c-ok':''}">${varOtros===0?'—':(varOtros>0?'+ ':'− ')+fmt(Math.abs(varOtros))}</td>
+          <td><span class="badge ${varOtros>0?'bg-gasto':varOtros<0?'bg-ingreso':'bg-sem'}">${varOtros>0?'Excedido':varOtros<0?'Ahorro':'En presupuesto'}</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Nómina Diego</td>
+          <td class="num">${fmt(pptoNomina)}</td>
+          <td class="num" style="font-weight:600">${fmt(d.nomina)}</td>
+          <td class="num ${varNomina>0?'c-danger':varNomina<0?'c-ok':''}">${varNomina===0?'—':(varNomina>0?'+ ':'− ')+fmt(Math.abs(varNomina))}</td>
+          <td><span class="badge ${varNomina>0?'bg-gasto':varNomina<0?'bg-ingreso':'bg-sem'}">${varNomina>0?'Excedido':varNomina<0?'Ahorro':'En presupuesto'}</span></td>
+        </tr>
+        <tr style="background:#FEF9E7">
+          <td style="font-weight:700">Retención Diego (residuo)</td>
+          <td class="num">${fmt(pptoRetencion)}</td>
+          <td class="num" style="font-weight:700;color:${d.retencionGarantia>=0?'#92400E':'var(--red)'}">
+            ${fmt(d.retencionGarantia)}
+          </td>
+          <td class="num ${d.retencionGarantia<pptoRetencion?'c-danger':'c-ok'}">${d.retencionGarantia===pptoRetencion?'—':(d.retencionGarantia>pptoRetencion?'+ ':'− ')+fmt(Math.abs(d.retencionGarantia-pptoRetencion))}</td>
+          <td><span class="badge ${d.retencionGarantia<0?'bg-gasto':d.retencionGarantia<pptoRetencion?'bg-ret':'bg-ingreso'}">${d.retencionGarantia<0?'⚠ Negativa':d.retencionGarantia<pptoRetencion?'Reducida':'Normal'}</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td style="font-weight:700">TOTAL DIEGO</td>
+          <td class="num">${fmt(d.pptoDiego)}</td>
+          <td class="num" style="font-weight:700;color:var(--navy)">${fmt(d.totalErogaciones+d.retencionGarantia)}</td>
+          <td class="num">—</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    </div>
+  </div>
+
+  <div class="g2">
+
+    <!-- COSTOS DE ARRANQUE -->
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-rocket" style="margin-right:5px"></i>Costos de arranque</span>
+        <span style="font-size:12px;font-weight:400">${fmt(pptoArranque)} presupuestado</span>
+      </div>
+      <div class="srow sub"><span>Renta casa (mes + depósito)</span><span>${fmt(p.rentaCasa)}</span></div>
+      <div class="srow sub"><span>Traslado vehículos Aguas-Pachuca</span><span>${fmt(p.trasladoV)}</span></div>
+      <div class="srow sub"><span>Traslado personal</span><span>${fmt(p.trasladoP)}</span></div>
+      <div class="srow sub"><span>Bandolas provisionales</span><span>${fmt(p.bandolas)}</span></div>
+      <div class="srow sub"><span>Herrería camioneta</span><span>${fmt(p.herreria)}</span></div>
+      <div class="srow sub"><span>Boleto avión Tijuana-AIFA</span><span>${fmt(p.boleto)}</span></div>
+      <div class="srow sub"><span>Escaleras medio uso</span><span>${fmt(p.escaleras)}</span></div>
+      ${d.extrasArranque>0?extras.filter(e=>e.grupo==='arranque').map(e=>`<div class="srow sub" style="color:#6B21A8"><span>+ ${e.nombre}</span><span>${fmt(e.monto)}</span></div>`).join(''):''}
+      <div class="srow total"><span>Total arranque ${varBadge(varArranque)}</span><span class="${varArranque>0?'c-danger':''}">${fmt(d.totalArranque)}</span></div>
+    </div>
+
+    <!-- DESTAJISTAS -->
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-users" style="margin-right:5px"></i>Destajistas</span>
+        <span style="font-size:12px;font-weight:400">${fmt(pptoDestajistas)} presupuestado</span>
+      </div>
+      <div class="srow sub"><span>Anticipo brigadas de trabajo</span><span>${fmt(p.anticipoTrabajo)}</span></div>
+      <div class="srow sub"><span>Anticipo brigadas de fusión</span><span>${fmt(p.anticipoFusion)}</span></div>
+      <div class="srow sub"><span>Costo destajistas (estimaciones)</span><span class="c-warn">${fmt(d.costoDestVar)}</span></div>
+      <div class="srow sub"><span>Diego directo (fusiones, doc.)</span><span class="c-warn">${fmt(d.costoDirVar)}</span></div>
+      <div class="divider"></div>
+      <div class="srow sub"><span>Retención unifibra (${d.volUniAcum.toFixed(0)} m × $${p.retUnifibra}/m)</span><span class="c-danger">− ${fmt(d.retUniAcum)}</span></div>
+      <div class="srow sub"><span style="font-size:11px;color:var(--gray-400)">Retención máx. posible</span><span style="font-size:11px;color:var(--gray-400)">${fmt(retMax)}</span></div>
+      <div class="srow total"><span>Total destajistas</span><span class="${d.totalDestajistas>pptoDestajistas?'c-danger':''}">${fmt(d.totalDestajistas)}</span></div>
+      <div style="margin-top:8px;padding:8px 10px;background:var(--gray-50);border-radius:var(--radius);font-size:11px;color:var(--gray-400)">
+        • Fusiones y Documentación → Diego ejecuta directamente (sin costo destajista)<br>
+        • La retención unifibra se libera al verificar calidad al cierre del proyecto<br>
+        • El resto se paga al 100% conforme estimación aceptada
+      </div>
+    </div>
+
+    <!-- OTROS GASTOS OPERATIVOS -->
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-gas-station" style="margin-right:5px"></i>Otros gastos operativos</span>
+        <span style="font-size:12px;font-weight:400">${fmt(pptoOtros)} presupuestado</span>
+      </div>
+      <div class="srow sub"><span>Gasolina</span><span>${fmt(p.gasolina)}</span></div>
+      <div class="srow sub"><span>Renta de 2 carros</span><span>${fmt(p.rentaCarros)}</span></div>
+      <div class="srow sub"><span>Renta bodega</span><span>${fmt(p.bodega)}</span></div>
+      ${d.extrasOperativos>0?extras.filter(e=>e.grupo==='operativo').map(e=>`<div class="srow sub" style="color:#6B21A8"><span>+ ${e.nombre}</span><span>${fmt(e.monto)}</span></div>`).join(''):''}
+      <div class="srow total"><span>Total otros operativos ${varBadge(varOtros)}</span><span class="${varOtros>0?'c-danger':''}">${fmt(d.totalOtros)}</span></div>
+    </div>
+
+    <!-- NÓMINA DIEGO -->
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-user-dollar" style="margin-right:5px"></i>Nómina Diego</span>
+        <span style="font-size:12px;font-weight:400">${fmt(pptoNomina)} presupuestado</span>
+      </div>
+      <div class="srow sub"><span>Nómina mensual</span><span>${fmt(p.nomina)}</span></div>
+      ${d.extrasSinGrupo>0?extras.filter(e=>!e.grupo||e.grupo==='otro').map(e=>`<div class="srow sub" style="color:#6B21A8"><span>+ ${e.nombre}</span><span>${fmt(e.monto)}</span></div>`).join(''):''}
+      <div class="srow total"><span>Total nómina ${varBadge(varNomina)}</span><span class="${varNomina>0?'c-danger':''}">${fmt(d.nomina+d.extrasSinGrupo)}</span></div>
+    </div>
+
+    <!-- RETENCIÓN GARANTÍA -->
+    <div class="card full" style="border-color:#FDE68A">
+      <div class="card-title"><span><i class="ti ti-shield-lock" style="margin-right:5px"></i>Retención de garantía Diego</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="font-size:13px;color:var(--gray-700);flex:1;min-width:280px">
+          <div style="margin-bottom:6px">Retención = Presupuesto Diego − Total erogaciones</div>
+          <div style="font-size:12px;color:var(--gray-400)">${fmt(d.pptoDiego)} − ${fmt(d.totalErogaciones)} = <strong style="color:${d.retencionGarantia>=0?'#92400E':'var(--red)'}"> ${fmt(d.retencionGarantia)}</strong></div>
+          <div style="font-size:11px;color:var(--gray-400);margin-top:6px">
+            ${d.retencionGarantia<0?'⚠ La retención es negativa — los gastos superan el presupuesto de Diego.':
+              d.retencionGarantia<pptoRetencion?'⚠ La retención se ha reducido respecto al presupuesto original por gastos adicionales.':
+              '✓ Retención dentro del rango presupuestado.'}
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--gray-400);margin-bottom:2px">Presupuestada</div>
+          <div style="font-size:15px;font-weight:600;color:var(--gray-400)">${fmt(pptoRetencion)}</div>
+          <div style="font-size:11px;color:var(--gray-400);margin:6px 0 2px">Real actual</div>
+          <div style="font-size:28px;font-weight:700;color:${d.retencionGarantia>=0?'#92400E':'var(--red)'}">
+            ${fmt(d.retencionGarantia)}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA POR ESTIMACIÓN -->
+    <div class="card full">
+      <div class="card-title"><span><i class="ti ti-table" style="margin-right:5px"></i>Costo variable por estimación</span></div>
+      ${estimaciones.length?`<div style="overflow-x:auto"><table class="tbl">
+        <thead><tr>
+          <th>Estimación</th><th>Semana</th>
+          <th class="num">Cobro GERD</th>
+          <th class="num">Destajistas</th>
+          <th class="num">Diego directo</th>
+          <th class="num">Ret. unifibra</th>
+          <th class="num">Costo neto</th>
+          <th class="num">Margen GERD</th>
+        </tr></thead>
+        <tbody>${estimaciones.map(e=>{
+          const cdD=(e.desglose||[]).filter(d2=>{const a=actividades.find(a=>a.id===d2.id);return a&&a.ejecuta!=='Diego directo';}).reduce((s,d2)=>s+(+d2.costoDiego||0),0);
+          const cdDir=(e.desglose||[]).filter(d2=>{const a=actividades.find(a=>a.id===d2.id);return a&&a.ejecuta==='Diego directo';}).reduce((s,d2)=>s+(+d2.costoDiego||0),0);
+          const neto=e.totalCostoDiego-(e.totalRet||0);
+          const mg=e.totalGerd-e.totalCostoDiego;
+          return `<tr>
+            <td style="font-weight:600">${e.num}</td>
+            <td><span class="badge bg-sem">${e.semana}</span></td>
+            <td class="num c-info">${fmt(e.totalGerd)}</td>
+            <td class="num c-warn">${fmt(cdD)}</td>
+            <td class="num" style="color:var(--orange)">${fmt(cdDir)}</td>
+            <td class="num c-danger">−${fmt(e.totalRet||0)}</td>
+            <td class="num" style="font-weight:700">${fmt(neto)}</td>
+            <td class="num" style="font-weight:700;color:${mg>=0?'var(--green)':'var(--red)'}">${fmt(mg)}</td>
+          </tr>`;}).join('')}</tbody>
+        <tfoot><tr>
+          <td colspan="2">Totales</td>
+          <td class="num c-info">${fmt(d.totalGerd)}</td>
+          <td class="num c-warn">${fmt(d.costoDestVar)}</td>
+          <td class="num" style="color:var(--orange)">${fmt(d.costoDirVar)}</td>
+          <td class="num c-danger">−${fmt(d.retUniAcum)}</td>
+          <td class="num">${fmt(d.costoDestVar+d.costoDirVar-d.retUniAcum)}</td>
+          <td class="num" style="color:${d.totalGerd-(d.costoDestVar+d.costoDirVar)>=0?'var(--green)':'var(--red)'};font-weight:700">${fmt(d.totalGerd-(d.costoDestVar+d.costoDirVar))}</td>
+        </tr></tfoot>
+      </table></div>`
+      :`<div class="empty"><i class="ti ti-calculator"></i><p>Registra estimaciones para ver el cálculo</p></div>`}
+    </div>
+  </div>`;
+}
+/* ════════════════════════════════════════════════════════════
+   CONFIGURACIÓN
+════════════════════════════════════════════════════════════ */
+function loadParamsForm(){
+  const p=params;
+  ({pptoDiego:'cfg-ppto-diego',costoDestajistas:'cfg-costo-dest',retUnifibra:'cfg-ret-uni',volUnifibra:'cfg-vol-uni',anticipo:'cfg-anticipo',nomina:'cfg-nomina',gasolina:'cfg-gasolina',bodega:'cfg-bodega',casa:'cfg-casa',herreria:'cfg-herreria',bandolas:'cfg-bandolas',trasladoP:'cfg-traslado-p',trasladoV:'cfg-traslado-v',rentaV:'cfg-renta-v'});
+  const map={pptoDiego:'cfg-ppto-diego',retUnifibra:'cfg-ret-uni',volUnifibra:'cfg-vol-uni',
+    anticipoTrabajo:'cfg-anticipo-t',anticipoFusion:'cfg-anticipo-f',nomina:'cfg-nomina',
+    rentaCasa:'cfg-renta-casa',trasladoV:'cfg-traslado-v',trasladoP:'cfg-traslado-p',
+    bandolas:'cfg-bandolas',herreria:'cfg-herreria',boleto:'cfg-boleto',escaleras:'cfg-escaleras',
+    gasolina:'cfg-gasolina',rentaCarros:'cfg-renta-carros',bodega:'cfg-bodega'};
+  Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.value=p[k]||0;});
+  const sa=document.getElementById('cfg-sem-anticipo');if(sa)sa.value=p.semaAnticipoId||'S2';
+}
+function saveParams(){
+  const map={pptoDiego:'cfg-ppto-diego',retUnifibra:'cfg-ret-uni',volUnifibra:'cfg-vol-uni',
+    anticipoTrabajo:'cfg-anticipo-t',anticipoFusion:'cfg-anticipo-f',nomina:'cfg-nomina',
+    rentaCasa:'cfg-renta-casa',trasladoV:'cfg-traslado-v',trasladoP:'cfg-traslado-p',
+    bandolas:'cfg-bandolas',herreria:'cfg-herreria',boleto:'cfg-boleto',escaleras:'cfg-escaleras',
+    gasolina:'cfg-gasolina',rentaCarros:'cfg-renta-carros',bodega:'cfg-bodega'};
+  Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el)params[k]=+el.value;});
+  params.semaAnticipoId=document.getElementById('cfg-sem-anticipo').value;
+  saveLocal();if(driveConnected)syncParamsToDrive();
+  renderDashboard();showAlert('Parámetros guardados.','ok');
+}
+function renderExtras(){
+  const cont=document.getElementById('extras-body');
+  if(!extras.length){cont.innerHTML='<div style="color:var(--gray-400);font-size:13px;padding:8px 0">Sin conceptos adicionales.</div>';return;}
+  cont.innerHTML=extras.map((ex,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 110px 120px 130px 32px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100)">
+      <input type="text" value="${ex.nombre||''}" placeholder="Nombre del concepto" onchange="extras[${i}].nombre=this.value">
+      <input type="number" value="${ex.monto||0}" min="0" step="0.01" placeholder="Monto ($)" onchange="extras[${i}].monto=+this.value">
+      <select onchange="extras[${i}].grupo=this.value" style="font-size:12px">
+        <option value="arranque" ${(ex.grupo||'')==='arranque'?'selected':''}>Arranque</option>
+        <option value="operativo" ${(ex.grupo||'')==='operativo'?'selected':''}>Operativo</option>
+        <option value="otro" ${(!ex.grupo||ex.grupo==='otro')?'selected':''}>Nómina / otro</option>
+      </select>
+      <input type="text" value="${ex.notas||''}" placeholder="Notas" onchange="extras[${i}].notas=this.value">
+      <button class="btn-d" onclick="extras.splice(${i},1);renderExtras()"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+function addConceptoExtra(){extras.push({id:uid(),nombre:'',monto:0,notas:''});renderExtras();}
+function saveExtras(){saveLocal();if(driveConnected)syncParamsToDrive();renderDashboard();renderDiego();showAlert('Conceptos adicionales guardados.','ok');}
+function renderCfgConceptos(){
+  document.getElementById('cfg-conceptos-body').innerHTML=conceptos.map((c,i)=>`<tr>
+    <td><input type="text" value="${c.nombre}" onchange="conceptos[${i}].nombre=this.value" style="width:100%"></td>
+    <td><input type="number" value="${c.ppto}" min="0" step="1" onchange="conceptos[${i}].ppto=+this.value" style="width:120px"></td>
+    <td><input type="text" value="${c.id}" onchange="conceptos[${i}].id=this.value.trim()" style="width:110px"></td>
+    <td><button class="btn-d" onclick="conceptos.splice(${i},1);renderCfgConceptos()"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join('');
+}
+function addConcepto(){conceptos.push({id:'c-'+uid(),nombre:'Nuevo concepto',ppto:0});renderCfgConceptos();}
+function saveConceptos(){saveLocal();if(driveConnected)syncParamsToDrive();populateAll();renderDashboard();showAlert('Conceptos guardados.','ok');}
+function renderCfgActs(){
+  document.getElementById('cfg-act-body').innerHTML=actividades.map((a,i)=>`<tr>
+    <td><input type="text" value="${a.nombre}" onchange="actividades[${i}].nombre=this.value" style="width:100%"></td>
+    <td><input type="text" value="${a.unidad}" onchange="actividades[${i}].unidad=this.value" style="width:52px"></td>
+    <td><input type="number" value="${a.pgerd}" min="0" step="0.01" onchange="actividades[${i}].pgerd=+this.value" style="width:90px"></td>
+    <td><input type="number" value="${a.pdiego}" min="0" step="0.01" onchange="actividades[${i}].pdiego=+this.value" style="width:90px"></td>
+    <td><select onchange="actividades[${i}].ejecuta=this.value" style="font-size:12px"><option value="Destajistas" ${a.ejecuta==='Destajistas'?'selected':''}>Destajistas</option><option value="Diego directo" ${a.ejecuta==='Diego directo'?'selected':''}>Diego directo</option></select></td>
+    <td style="text-align:center"><input type="checkbox" ${a.retencion?'checked':''} onchange="actividades[${i}].retencion=this.checked"></td>
+    <td><button class="btn-d" onclick="actividades.splice(${i},1);renderCfgActs()"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join('');
+}
+function addActividad(){actividades.push({id:'a-'+uid(),nombre:'Nueva actividad',unidad:'pza',pgerd:0,pdiego:0,ejecuta:'Destajistas',retencion:false});renderCfgActs();}
+function saveActividades(){saveLocal();if(driveConnected)syncParamsToDrive();showAlert('Actividades guardadas.','ok');}
+function renderCfgSemanas(){
+  document.getElementById('cfg-semanas-body').innerHTML=semanas.map((s,i)=>`
+    <div style="display:inline-flex;align-items:center;gap:6px;background:var(--gray-100);border-radius:var(--radius);padding:5px 10px">
+      <input type="text" value="${s.label}" onchange="semanas[${i}].label=this.value" style="width:120px;font-size:12px;border:none;background:transparent;padding:0;color:var(--gray-900)">
+      <button class="btn-d" style="padding:2px 5px;border:none" onclick="semanas.splice(${i},1);renderCfgSemanas()"><i class="ti ti-x"></i></button>
+    </div>`).join('');
+}
+function addSemana(){const v=document.getElementById('new-semana').value.trim();if(!v)return;semanas.push({id:'s'+uid(),label:v});document.getElementById('new-semana').value='';renderCfgSemanas();}
+function saveSemanas(){saveLocal();if(driveConnected)syncParamsToDrive();populateAll();showAlert('Semanas guardadas.','ok');}
+function resetAll(){if(!confirm('¿Borrar TODOS los datos locales?'))return;['px4_params','px4_conceptos','px4_acts','px4_semanas','px4_movs','px4_ests','px4_extras'].forEach(k=>localStorage.removeItem(k));location.reload();}
+
+/* ════════════════════════════════════════════════════════════
+   RESPALDO LOCAL
+════════════════════════════════════════════════════════════ */
+async function generarReporte(){
+  if(!driveConnected){
+    showAlert('Conecta a Google Drive primero para generar el reporte Excel.','warn');
+    return;
+  }
+  const btn = document.getElementById('nav-reporte');
+  const orig = btn.innerHTML;
+  btn.innerHTML='<i class="ti ti-loader" style="animation:spin 1s linear infinite"></i>Generando...';
+  btn.disabled=true;
+  try {
+    const res = await apiPost({action:'generarReporte'});
+    if(res?.ok){
+      showAlert('✓ Reporte generado en Google Sheets','ok');
+      window.open(res.reportUrl,'_blank');
+    } else {
+      showAlert('Error al generar reporte: '+(res?.error||''),'warn');
+    }
+  } catch(e){
+    showAlert('Error: '+e.message,'warn');
+  } finally {
+    btn.innerHTML=orig;
+    btn.disabled=false;
+  }
+}
+
+function backupLocal(){
+  const data=JSON.stringify({params,conceptos,actividades,semanas,movimientos,estimaciones,extras,exportedAt:new Date().toISOString()},null,2);
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(data);
+  a.download='PACHUCA_respaldo_'+today()+'.json';
+  a.click();
+  showAlert('Respaldo descargado: PACHUCA_respaldo_'+today()+'.json','ok');
+}
+
+/* ════════════════════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════════════════════ */
+function goTo(id,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='estimacion'){buildEstTbody();renderEstimaciones();}
+  if(id==='config'){populateAll();loadParamsForm();renderCfgConceptos();renderCfgActs();renderCfgSemanas();renderExtras();}
+  if(id==='movimientos')renderMovimientos();
+  if(id==='diego')renderDiego();
+  if(id==='setup'){
+    const url=localStorage.getItem('px4_script_url');
+    if(url)document.getElementById('setup-url').value=url;
+  }
+}
+
+function showAlert(msg,type){
+  const b=document.getElementById('alert-box');
+  b.className='alert al-'+(type==='ok'?'ok':type==='err'?'err':'warn');
+  b.innerHTML=`<i class="ti ti-${type==='ok'?'check':type==='err'?'alert-circle':'alert-triangle'}"></i>${msg}`;
+  b.style.display='flex';
+  clearTimeout(b._t);b._t=setTimeout(()=>{b.style.display='none';},6000);
+}
+
+/* ════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════ */
+document.getElementById('f-fecha').value=today();
+document.getElementById('hdr-date').textContent=new Date().toLocaleDateString('es-MX',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+if(SCRIPT_URL){document.getElementById('setup-url').value=SCRIPT_URL;}
+populateAll();
+renderDashboard();
+renderMovimientos();
+// Verificar conexión al iniciar
+if(SCRIPT_URL) checkConnection();
+else updateConnBadge(false);
+</script>
+</body>
+</html>
